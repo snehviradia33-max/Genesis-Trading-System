@@ -1,0 +1,3 @@
+/data/       @validator-of-data
+/backtester/ @validator-of-backtester
+/exchange/   @validator-of-exchange
