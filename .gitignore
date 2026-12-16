@@ -1,0 +1,30 @@
+# --- Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- C++ / CMake build output
+build/
+cmake-build-*/
+*.o
+*.so
+*.a
+*.exe
+
+# --- secrets: NEVER commit these
+.env
+*.key
+*.pem
+secrets/
+
+# --- editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# --- data: raw downloads are rebuildable with one command, so they stay out of git
+data/raw/
+data/interim/

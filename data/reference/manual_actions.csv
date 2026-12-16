@@ -1,0 +1,2 @@
+# symbol,ex_date(YYYY-MM-DD),factor,reason  (every row needs a written reason)
+symbol,ex_date,factor,reason

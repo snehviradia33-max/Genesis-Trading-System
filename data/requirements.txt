@@ -1,0 +1,6 @@
+pandas>=2.1
+pyarrow>=14
+requests>=2.31
+pytest>=8
+# only needed for the second-source check (data/second_source.py):
+yfinance>=0.2
