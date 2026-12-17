@@ -54,7 +54,7 @@ def check_duplicates(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def check_weekdays(df: pd.DataFrame) -> pd.DataFrame:
-    wk = df[df["date"].dt.weekday >= 5]
+    wk = df[df["date"].dt.day_of_week >= 5]
     return _frame([(r.date, r.ticker, "not_a_weekday",
                     f"{r.date.day_name()} row (special session or date error?)")
                    for r in wk.itertuples()])
