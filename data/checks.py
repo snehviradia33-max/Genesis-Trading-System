@@ -11,6 +11,7 @@ Checks (names match the table in section 9 of the guide):
   duplicate_row                          one row per date and ticker
   not_a_weekday                          weekend rows (special sessions are real; log them)
   missing_trading_days                   a stock skips market trading days
+  date_not_a_market_day                  rows on a weekday the whole market did not trade (partial file?)
   move_beyond_20pct                      unadjusted split/bonus, demerger, bad tick
   row_count                              total rows near stocks x trading days
 (Agreement with a second source lives in data/second_source.py.)
@@ -99,6 +100,19 @@ def check_moves(df: pd.DataFrame, actions: pd.DataFrame,
     return _frame(rows)
 
 
+def check_off_calendar(df: pd.DataFrame, market_days: pd.DatetimeIndex) -> pd.DataFrame:
+    """Rows on a weekday that the market did not count as a trading day. The usual cause is a
+    PARTIAL download (too few rows in the whole-market file) whose rows still reached the table."""
+    known = set(market_days)
+    odd = df[~df["date"].isin(known) & (df["date"].dt.day_of_week < 5)]
+    rows = []
+    for d, g in odd.groupby("date"):
+        rows.append((d, "ALL", "date_not_a_market_day",
+                     f"{len(g)} row(s) on a date with too few rows market-wide to count as a trading "
+                     "day: partial or bad file? (weekends are reported by not_a_weekday)"))
+    return _frame(rows)
+
+
 def check_row_count(df: pd.DataFrame, market_days: pd.DatetimeIndex) -> pd.DataFrame:
     in_range = market_days[(market_days >= df["date"].min()) &
                            (market_days <= df["date"].max())]
@@ -116,7 +130,8 @@ def run_checks(df: pd.DataFrame, market_days: pd.DatetimeIndex,
                actions: pd.DataFrame, write: bool = True) -> pd.DataFrame:
     flags = pd.concat([
         check_positive(df), check_ohlc(df), check_duplicates(df), check_weekdays(df),
-        check_missing_days(df, market_days), check_moves(df, actions),
+        check_missing_days(df, market_days), check_off_calendar(df, market_days),
+        check_moves(df, actions),
         check_row_count(df, market_days),
     ], ignore_index=True)
 

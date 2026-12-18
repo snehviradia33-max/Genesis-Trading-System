@@ -23,3 +23,8 @@ Validator sign-off: @            Date:
 
 ## Template for later entries
 Copy the block above for backtester/, exchange/, bots/, research/.
+
+## backtester/lab: Week 1 lab
+The detailed log (tests A-E on the practice file, own five days, sign-off) lives in
+`backtester/lab/VALIDATION.md` and `backtester/lab_own/VALIDATION.md`.
+- Builder: @        Validator: @        Signed: (yes/no, date)

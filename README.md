@@ -19,3 +19,15 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r data/requirements.txt
 python -m pytest
 ```
+
+## Week 1 lab (backtester/lab)
+
+```bash
+cd backtester/lab
+python run.py > actual.txt                 # then compare with expected.txt
+python break_tests.py                      # the validator's tests A-E (+ extras)
+python backtest101.py                      # the numbers from the Backtesting 101 reading
+g++ -std=c++17 run.cpp -o demo && ./demo   # same output in C++
+```
+Own five days: `python make_own_lab.py --ticker <TICKER>` then see `backtester/lab/README.md`.
+Data problems? `python -m data.diagnose` lists every inconsistency and how to fix each kind.

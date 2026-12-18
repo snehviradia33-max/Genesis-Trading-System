@@ -26,6 +26,13 @@ from data import config
 
 log = logging.getLogger(__name__)
 
+# A 404 is only believed to mean "no session that day" when the date is older than this.
+# NSE publishes the day's file in the evening, so today's and yesterday's 404 are NOT final.
+PUBLICATION_LAG_DAYS = 3
+# If the first requests of a run are ALL 404, the URL pattern is almost certainly wrong.
+# Stop at once and remember nothing, instead of marking hundreds of real trading days "absent".
+ALL_404_LIMIT = 8
+
 # Explicit month names: strftime("%b") depends on the computer's locale.
 MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN",
           "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
@@ -108,9 +115,10 @@ def _fetch_one(session, d: date, target, max_retries: int, delay: float) -> str:
 
 def download_range(start: date, end: date, delay: float | None = None,
                    max_retries: int = 3, session=None,
-                   extra_dates: Iterable[date] = ()) -> dict:
+                   extra_dates: Iterable[date] = (), today: date | None = None) -> dict:
     """Download every missing weekday in [start, end] (plus any special-session dates)."""
     delay = config.REQUEST_DELAY_SECONDS if delay is None else delay
+    today = today or date.today()
     config.RAW_DIR.mkdir(parents=True, exist_ok=True)
     config.LOG_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -120,10 +128,11 @@ def download_range(start: date, end: date, delay: float | None = None,
             if not (config.RAW_DIR / f"{d.isoformat()}.zip").exists() and d not in absent]
     log.info("%d days in range, %d still to fetch", len(days), len(todo))
     if not todo:
-        return {"ok": 0, "absent": 0, "failed": []}
+        return {"ok": 0, "absent": 0, "failed": [], "too_recent": []}
 
     session = session or make_session()
-    result = {"ok": 0, "absent": 0, "failed": []}
+    result = {"ok": 0, "absent": 0, "failed": [], "too_recent": []}
+    pending_absent: list[date] = []     # written to the log only once we trust them
     for i, d in enumerate(todo, 1):
         target = config.RAW_DIR / f"{d.isoformat()}.zip"
         status = _fetch_one(session, d, target, max_retries, delay)
@@ -131,12 +140,26 @@ def download_range(start: date, end: date, delay: float | None = None,
             result["ok"] += 1
         elif status == "absent":
             result["absent"] += 1
-            _remember_absent(d)
+            if result["ok"] == 0 and result["absent"] >= ALL_404_LIMIT:
+                raise RuntimeError(
+                    f"The first {ALL_404_LIMIT} requests all returned 404 (last URL: {bhavcopy_url(d)}). "
+                    "The URL pattern in data/config.py is probably wrong, or NSE blocked you. "
+                    "Nothing was recorded as 'absent'. Download one file by hand and compare the URL.")
+            if (today - d).days > PUBLICATION_LAG_DAYS:
+                pending_absent.append(d)
+            else:
+                result["too_recent"].append(d)    # not final: will be retried on the next run
         else:
             result["failed"].append(d)
         if i % 25 == 0:
             log.info("progress %d/%d  %s", i, len(todo), result["ok"])
+            if result["ok"] > 0:                  # files are arriving, so 404s are believable
+                for x in pending_absent:
+                    _remember_absent(x)
+                pending_absent.clear()
         time.sleep(delay)
+    for x in pending_absent:
+        _remember_absent(x)
 
     if result["failed"]:
         failed_path = config.LOG_DIR / "download_failures.txt"
