@@ -23,17 +23,24 @@ from data import config
 log = logging.getLogger(__name__)
 
 
-def apply_ticker_map(df: pd.DataFrame, map_path=None) -> pd.DataFrame:
-    """Rename old tickers to their new names. File: data/reference/ticker_map.csv
-    with columns old_ticker,new_ticker,note. Missing file = no renames."""
+def ticker_rename_map(map_path=None) -> dict:
+    """{OLD: NEW} from data/reference/ticker_map.csv (columns old_ticker,new_ticker,note).
+    Used for prices AND for corporate-action symbols, so both agree on one name per company."""
     map_path = map_path or (config.REF_DIR / "ticker_map.csv")
     if not map_path.exists():
-        return df
+        return {}
     m = pd.read_csv(map_path, comment="#")
     if m.empty:
+        return {}
+    return dict(zip(m["old_ticker"].str.strip().str.upper(),
+                    m["new_ticker"].str.strip().str.upper()))
+
+
+def apply_ticker_map(df: pd.DataFrame, map_path=None) -> pd.DataFrame:
+    """Rename old tickers to their new names. Missing file = no renames."""
+    rename = ticker_rename_map(map_path)
+    if not rename:
         return df
-    rename = dict(zip(m["old_ticker"].str.strip().str.upper(),
-                      m["new_ticker"].str.strip().str.upper()))
     out = df.copy()
     out["ticker"] = out["ticker"].replace(rename)
     return out

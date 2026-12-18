@@ -28,3 +28,9 @@ secrets/
 # --- data: raw downloads are rebuildable with one command, so they stay out of git
 data/raw/
 data/interim/
+
+# --- Week 1 lab: compiled C++ binaries
+demo
+demo.exe
+backtester/**/demo
+backtester/**/demo_test_build

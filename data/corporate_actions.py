@@ -21,6 +21,7 @@ import re
 import pandas as pd
 
 from data import config
+from data.universe import ticker_rename_map
 
 _CUR = r"(?:rs\.?|re\.?|inr)?\s*"
 SPLIT_RE = re.compile(
@@ -67,9 +68,11 @@ def _read_raw_actions(folder) -> pd.DataFrame:
 def load_actions(tickers=None):
     """Return (actions, review). actions: ticker, ex_date, factor, kind, purpose."""
     raw = _read_raw_actions(config.REF_DIR / "corporate_actions")
+    rename = ticker_rename_map()          # NSE may file an action under the old OR the new symbol
     rows, review = [], []
     for r in raw.itertuples(index=False):
         symbol = str(r[0]).strip().upper()
+        symbol = rename.get(symbol, symbol)
         ex = pd.to_datetime(r[2], format="%d-%b-%Y", errors="coerce")
         kind, factor = parse_purpose(r[1])
         if kind == "ignore":
@@ -88,7 +91,7 @@ def load_actions(tickers=None):
         if not m.empty:
             if m["reason"].isna().any():
                 raise ValueError("manual_actions.csv: every row needs a written reason")
-            m = pd.DataFrame({"ticker": m["symbol"].str.strip().str.upper(),
+            m = pd.DataFrame({"ticker": m["symbol"].str.strip().str.upper().replace(rename),
                               "ex_date": pd.to_datetime(m["ex_date"]),
                               "factor": m["factor"].astype(float), "kind": "manual",
                               "purpose": m["reason"]})
