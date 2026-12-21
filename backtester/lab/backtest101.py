@@ -33,8 +33,8 @@ def simulate(prices, rule, cash=1000.0, fee_rate=FEE_RATE):
     """Run a rule over the prices.
 
     rule(day, past_closes) -> TARGET number of shares to own after today's open.
-      day         1-based day number
-      past_closes closes of days 1..day-1 only (a copy: the rule cannot see the future)
+    day         1-based day number
+    past_closes closes of days 1..day-1 only (a copy: the rule cannot see the future)
     Each morning: order = target - shares owned; fill at the open; pay the fee;
     skip (and record) an order we cannot afford. Equity is valued at the close.
     """
@@ -50,8 +50,7 @@ def simulate(prices, rule, cash=1000.0, fee_rate=FEE_RATE):
             order, fee, new_cash = 0, 0.0, cash        # note it down and skip it
         cash, shares, fees = new_cash, shares + order, fees + fee
         equity = cash + shares * close
-        rows.append({"date": date, "open": opening, "close": close, "order": order,
-                     "shares": shares, "fee": fee, "cash": cash, "equity": equity})
+        rows.append({"date": date, "open": opening, "close": close, "order": order,"shares": shares, "fee": fee, "cash": cash, "equity": equity})
         closes.append(close)                           # today's close becomes known only now
     return {"rows": rows, "skipped": skipped, "fees": fees}
 

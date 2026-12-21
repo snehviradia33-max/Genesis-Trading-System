@@ -1,0 +1,16 @@
+{
+  "ticker": "ADVANIHOTR",
+  "days": [
+    "2024-05-31",
+    "2024-06-03",
+    "2024-06-04",
+    "2024-06-05",
+    "2024-06-06"
+  ],
+  "cash": 1000,
+  "shares": 10,
+  "buy_day": 2,
+  "sell_day": 4,
+  "fee": 0.001,
+  "source": "RAW prices from data/clean/prices_clean.parquet (raw_open, raw_close)"
+}
