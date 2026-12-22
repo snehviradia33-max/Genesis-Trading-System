@@ -1,19 +1,4 @@
-"""Step 5a: read NSE corporate actions and turn the free-text PURPOSE into a factor.
 
-Download the CSV(s) by hand from NSE > Corporate Filings > Corporate Actions and put
-them in data/reference/corporate_actions/ (any number of .csv files).
-
-Factor definitions (from the guide). On the ex-date the share count goes UP and the
-price drops by the same factor:
-    split  from face value A to B : factor = A / B           (10 -> 2   gives 5)
-    bonus  a:b (a new per b held) : factor = (a + b) / b     (1:1       gives 2)
-    consolidation (reverse split) : same formula, factor < 1 (1 -> 10   gives 0.1)
-Prices BEFORE the ex-date are DIVIDED by the factor, volume is MULTIPLIED.
-
-Anything we cannot parse is NOT guessed: it goes to
-data/logs/corporate_actions_review.csv. You resolve it by hand in
-data/reference/manual_actions.csv (symbol,ex_date,factor,reason) with a written reason.
-"""
 from __future__ import annotations
 
 import re
@@ -27,8 +12,7 @@ _CUR = r"(?:rs\.?|re\.?|inr)?\s*"
 SPLIT_RE = re.compile(
     rf"from\s*{_CUR}([\d.]+)\s*/?-?\s*(?:per\s*share)?\s*to\s*{_CUR}([\d.]+)", re.I)
 BONUS_RE = re.compile(r"bonus.*?(\d+)\s*:\s*(\d+)", re.I)
-IGNORE_WORDS = ("dividend", "annual general meeting", "agm", "buy back", "buyback",
-                "interest payment", "redemption")
+IGNORE_WORDS = ("dividend", "annual general meeting", "agm", "buy back", "buyback","interest payment", "redemption")
 
 
 def parse_purpose(text: str):
@@ -68,7 +52,7 @@ def _read_raw_actions(folder) -> pd.DataFrame:
 def load_actions(tickers=None):
     """Return (actions, review). actions: ticker, ex_date, factor, kind, purpose."""
     raw = _read_raw_actions(config.REF_DIR / "corporate_actions")
-    rename = ticker_rename_map()          # NSE may file an action under the old OR the new symbol
+    rename = ticker_rename_map()          
     rows, review = [], []
     for r in raw.itertuples(index=False):
         symbol = str(r[0]).strip().upper()

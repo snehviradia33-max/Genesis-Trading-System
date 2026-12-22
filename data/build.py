@@ -1,16 +1,4 @@
-"""Orchestrator: raw files -> clean, adjusted, checked table.
 
-    python -m data.build
-
-Steps (each one is a function you can read and test on its own):
-  1 parse every raw zip into one table          (parse_bhavcopy)
-  2 apply ticker renames                        (universe.apply_ticker_map)
-  3 derive market trading days from the data    (universe.market_trading_days)
-  4 pick the universe                           (universe.select_universe)
-  5 load corporate actions and adjust           (corporate_actions, adjust)
-  6 run the sanity checks, log every flag       (checks)
-  7 store parquet + export prices.csv (Contract 1) + build_info.json
-"""
 from __future__ import annotations
 
 import json
@@ -33,7 +21,7 @@ def export_prices_csv(clean: pd.DataFrame, path=None) -> None:
     """Contract 1: date,ticker,open,high,low,close,volume (adjusted values)."""
     path = path or (config.CLEAN_DIR / "prices.csv")
     out = clean[CANON].copy()
-    out["date"] = out["date"].dt.strftime("%Y-%m-%d")      # ISO dates
+    out["date"] = out["date"].dt.strftime("%Y-%m-%d")     
     out.to_csv(path, index=False)
 
 

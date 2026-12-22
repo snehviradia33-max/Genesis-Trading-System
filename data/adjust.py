@@ -1,12 +1,4 @@
-"""Step 5b: adjust prices and volume for splits and bonuses.
 
-For each corporate action with factor F and ex-date X, every row of that stock
-dated BEFORE X gets its price divided by F and its volume multiplied by F.
-Several events simply multiply their factors together (adj_factor).
-
-The raw columns are kept next to the adjusted ones (raw_open ... raw_volume),
-so you can always show what was changed.
-"""
 from __future__ import annotations
 
 import pandas as pd

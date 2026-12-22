@@ -1,11 +1,4 @@
-// Week 1 lab in C++17: the smallest possible backtester.
-//
-//   g++ -std=c++17 run.cpp -o demo        (Windows: .\demo.exe)
-//   ./demo                                 the practice rule (Rule A)
-//   ./demo > actual.txt                    then compare with expected.txt
-//   ./demo --prices my.csv --cash 5000 --buy-day 2 --sell-day 4 --shares 10
-//
-// Output columns: date trade shares fee cash equity simple% log%
+
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -21,13 +14,10 @@ using namespace std;
 struct Day { string date; double open, close; };
 
 static const size_t N_DAYS = 5;
-
-// Strict number parsing for the command line: "abc" or "5x" must be an error, not silently 0 or 5.
 static bool parse_int(const string& s, int& out) {
     try { size_t used = 0; out = stoi(s, &used); return used == s.size(); } catch (...) { return false; }
 }
 
-// Parse a whole field as a number; reject "12abc" and "" (stod would accept "12abc").
 static bool parse_number(const string& s, double& out) {
     try {
         size_t used = 0;
@@ -37,7 +27,6 @@ static bool parse_number(const string& s, double& out) {
     } catch (...) { return false; }
 }
 
-// Read and VALIDATE the whole file before anything is printed.
 static bool load_prices(const string& path, vector<Day>& days, string& err) {
     ifstream file(path);
     if (!file) { err = "Missing " + path; return false; }
@@ -68,7 +57,7 @@ static bool load_prices(const string& path, vector<Day>& days, string& err) {
         if (!seen.insert(days[i].date).second) {
             err = "Dates must all be different (a date appears more than once)"; return false;
         }
-        if (i > 0 && days[i].date < days[i - 1].date) {   // ISO dates sort as text
+        if (i > 0 && days[i].date < days[i - 1].date) {  
             err = "Dates must be oldest first"; return false;
         }
     }
@@ -104,22 +93,21 @@ int main(int argc, char** argv) {
     string err;
     if (!load_prices(path, days, err)) { cerr << err << "\n"; return 1; }
 
-    int shares = 0;                                   // set ONCE, before the loop
+    int shares = 0;                               
     double previous = 0;
-    ostringstream out;                                // buffer: print nothing if we stop early
+    ostringstream out;                      
     out << fixed << setprecision(2);
     for (size_t i = 0; i < days.size(); ++i) {
         int day = (int)i + 1;
         const Day& d = days[i];
-        int trade = 0;                                // reset every day
-        if (day == buy_day) trade = qty;              // positive = buy
-        if (day == sell_day) trade = -shares;         // negative = sell everything held
-        double fee = abs(trade) * d.open * rate;      // abs keeps the fee positive on sells
+        int trade = 0;                               
+        if (day == buy_day) trade = qty;     
+        if (day == sell_day) trade = -shares;        
+        double fee = abs(trade) * d.open * rate;   
         double new_cash = cash - trade * d.open - fee;
         if (new_cash < -1e-9) {
             cerr << "Not enough cash on " << d.date << ": need "
-                 << fixed << setprecision(2) << trade * d.open + fee
-                 << ", have " << cash << "\n";
+                 << fixed << setprecision(2) << trade * d.open + fee<< ", have " << cash << "\n";
             return 1;
         }
         cash = new_cash;
@@ -127,13 +115,13 @@ int main(int argc, char** argv) {
         double equity = cash + shares * d.close;
         out << d.date << " " << trade << " " << shares << " " << fee << " "
             << cash << " " << equity << " ";
-        if (day == 1) out << "NA NA";                 // no yesterday on day 1
+        if (day == 1) out << "NA NA";                
         else {
-            double ratio = d.close / previous;        // today's return FIRST ...
+            double ratio = d.close / previous;       
             out << 100 * (ratio - 1) << " " << 100 * log(ratio);
         }
         out << "\n";
-        previous = d.close;                           // ... THEN save today's close
+        previous = d.close;                     
     }
     cout << out.str();
     return 0;

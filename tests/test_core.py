@@ -115,25 +115,25 @@ def test_download_skips_existing_and_remembers_404(tmp_path, monkeypatch):
 
     def plan(url):
         if "08JUL" in url:
-            return FakeResp(404)                       # pretend a holiday
+            return FakeResp(404)                      
         if "09JUL" in url:
-            return FakeResp(200, b"<html>denied</html>")   # blocked page, not a zip
+            return FakeResp(200, b"<html>denied</html>")   
         return FakeResp(200, b"PK\x03\x04fake")
 
     s = FakeSession(plan)
     r = download_range(date(2023, 7, 7), date(2023, 7, 10), delay=0, max_retries=1, session=s)
-    assert r["ok"] == 2 and r["absent"] == 0            # 7 Jul and 10 Jul ok (weekdays only)
+    assert r["ok"] == 2 and r["absent"] == 0           
     s2 = FakeSession(plan)
     r2 = download_range(date(2023, 7, 7), date(2023, 7, 10), delay=0, max_retries=1, session=s2)
-    assert s2.calls == []                               # re-run fetched nothing
+    assert s2.calls == []                               
     s3 = FakeSession(lambda u: FakeResp(404))
     download_range(date(2023, 7, 11), date(2023, 7, 11), delay=0, max_retries=1, session=s3)
     s4 = FakeSession(lambda u: FakeResp(404))
     download_range(date(2023, 7, 11), date(2023, 7, 11), delay=0, max_retries=1, session=s4)
-    assert s4.calls == []                               # a known-absent day is not re-requested
+    assert s4.calls == []                              
 
 
-# ------------------------------------------------------------------ checks
+#  checks
 def _clean_frame():
     days = pd.bdate_range("2024-01-01", periods=10)
     return pd.DataFrame({"date": days, "ticker": "X", "open": 10.0, "high": 10.5,
@@ -148,20 +148,20 @@ def test_checks_fire_and_do_not_modify(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "REF_DIR", tmp_path)
     df = _clean_frame()
     market_days = pd.DatetimeIndex(df["date"])
-    df = df.drop(index=[4, 5])                                  # two missing market days
-    df.loc[8, "close"] = 14.0                                   # +40% jump
-    df.loc[2, "high"] = 9.0                                     # high below close
+    df = df.drop(index=[4, 5])                                  
+    df.loc[8, "close"] = 14.0                                
+    df.loc[2, "high"] = 9.0                                   
     df.loc[3, "volume"] = -5
-    weekend = df.iloc[[0]].assign(date=pd.Timestamp("2024-01-06"))   # a Saturday
-    df = pd.concat([df, weekend, df.iloc[[1]]], ignore_index=True)  # + duplicate row
+    weekend = df.iloc[[0]].assign(date=pd.Timestamp("2024-01-06")) 
+    df = pd.concat([df, weekend, df.iloc[[1]]], ignore_index=True)  
     snapshot = df.copy()
     flags = run_checks(df, market_days, NOACT)
     kinds = set(flags["check"])
     assert {"ohlc_inconsistent", "negative_volume", "duplicate_row", "not_a_weekday",
             "missing_trading_days", "move_beyond_20pct"} <= kinds
     miss = flags[flags["check"] == "missing_trading_days"]
-    assert "2 missing" in miss["detail"].iloc[0]                # one run, not two flags
-    pd.testing.assert_frame_equal(df, snapshot)                 # checks never fix data
+    assert "2 missing" in miss["detail"].iloc[0]            
+    pd.testing.assert_frame_equal(df, snapshot)               
     assert (flags["resolution"] == "UNRESOLVED").all()
 
 
@@ -183,5 +183,5 @@ def test_resolution_file_is_applied(tmp_path, monkeypatch):
     flags = run_checks(df, pd.DatetimeIndex(df["date"]), NOACT)
     moves = flags[flags["check"] == "move_beyond_20pct"]
     by_date = moves.set_index(moves["date"].dt.strftime("%Y-%m-%d"))["resolution"]
-    assert by_date["2024-01-11"] == "real earnings jump; kept"   # the day we resolved
-    assert by_date["2024-01-12"] == "UNRESOLVED"                 # the fall back is still open
+    assert by_date["2024-01-11"] == "real earnings jump; kept"  
+    assert by_date["2024-01-12"] == "UNRESOLVED"              

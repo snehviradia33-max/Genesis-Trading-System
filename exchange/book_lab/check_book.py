@@ -1,23 +1,4 @@
-"""Validator's tool: run an order-book program on the main case and every test folder.
 
-    python check_book.py                          # tests the Python program, book.py
-    python check_book.py --cmd "./demo"           # tests the C++ build (Windows: ".\\demo.exe")
-    python check_book.py --cmd "python mybook.py" # tests ANY program that follows the guide
-    python check_book.py --only fifo              # just one folder
-    python check_book.py --md                     # also print a table for VALIDATION.md
-
-For each case it goes INTO the folder (so the program reads that folder's orders.txt, as the
-guide says), runs the program, and compares its output with that folder's expected.txt.
-
-It ALSO checks the program's output against the rules, using only orders.txt (not expected.txt):
-  * every order's shares add up: requested = filled + expired + cancelled + still open
-  * every FILL happens at the WAITING order's own price
-  * no buyer pays more than their limit, no seller gets less than theirs
-  * at the end the best bid is below the best ask
-So a program can be caught even on a test whose expected.txt is wrong or missing.
-
-Write your PREDICTION for each folder in VALIDATION.md BEFORE you run this.
-"""
 from __future__ import annotations
 
 import argparse
@@ -42,8 +23,6 @@ WHAT_IT_CATCHES = {
 
 
 def split_cmd(cmd, posix=None):
-    """Split a command into argv. On Windows shlex keeps the quote marks inside each piece,
-    which breaks paths with spaces such as "D:\\My Folder\\python.exe", so strip them."""
     posix = (os.name != "nt") if posix is None else posix
     out = []
     for t in shlex.split(cmd, posix=posix):
@@ -54,8 +33,7 @@ def split_cmd(cmd, posix=None):
 
 
 def resolve(cmd):
-    """Make pieces of the command that name files in this folder (book.py, ./demo) absolute,
-    because each case runs from inside its own folder."""
+
     argv = split_cmd(cmd)
     for i, token in enumerate(argv):
         if i > 0 or "/" in token or "\\" in token:
@@ -65,7 +43,7 @@ def resolve(cmd):
     return argv
 
 
-# ----------------------------------------------------------------------- independent rule checks
+#  independent rule checks
 def read_rows(orders_text):
     rows = []
     for line in orders_text.splitlines():
@@ -78,9 +56,9 @@ def read_rows(orders_text):
 def rule_errors(orders_text, output_lines):
     """Check the program's output against the rules, using only the input file."""
     errs = []
-    info, seen = {}, set()                       # id -> (side, limit price or None, shares requested)
+    info, seen = {}, set()                      
     for p in read_rows(orders_text):
-        if p[0] in ("L", "M") and p[1] not in seen:      # a reused ID is rejected, never counted
+        if p[0] in ("L", "M") and p[1] not in seen:    
             seen.add(p[1])
             info[p[1]] = (p[2], int(p[3]) if p[0] == "L" else None, int(p[4]))
     tally = {i: {"filled": 0, "expired": 0, "cancelled": 0, "open": 0} for i in info}
@@ -124,7 +102,7 @@ def rule_errors(orders_text, output_lines):
     return errs
 
 
-# ----------------------------------------------------------------------- running cases
+#  running cases
 def cases():
     out = [("main", HERE)]
     tests = HERE / "tests"

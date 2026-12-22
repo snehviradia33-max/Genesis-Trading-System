@@ -1,17 +1,4 @@
-"""Companion to the 'Backtesting 101' reading: signal -> target -> order -> fill.
 
-run.py is the Week 1 hand-in. This file is the next step up: the same accounting, but
-driven by a RULE that decides how many shares to own. It reproduces every number printed
-in Backtesting 101 (Rule A: 1,038.94; Rule B: 993.95; max drawdown 5.29%; fees 1.06;
-buy-and-hold benchmark 1,058.96) and is a seed for the Week 2 backtester.
-
-    python backtest101.py                 # prints the comparison table
-
-The key design point (section 3 of the reading, "what did you know, and when?"):
-the rule is handed ONLY the closes of days BEFORE today. There is no way for it to peek,
-because the future prices are never passed in. A decision made on yesterday's close is
-filled at today's open.
-"""
 from __future__ import annotations
 
 import csv
@@ -28,49 +15,37 @@ def load(path=None):
         return [(r["date"], float(r["open"]), float(r["close"])) for r in csv.DictReader(f)]
 
 
-# ----------------------------------------------------------------- the engine
+# the engine
 def simulate(prices, rule, cash=1000.0, fee_rate=FEE_RATE):
-    """Run a rule over the prices.
-
-    rule(day, past_closes) -> TARGET number of shares to own after today's open.
-    day         1-based day number
-    past_closes closes of days 1..day-1 only (a copy: the rule cannot see the future)
-    Each morning: order = target - shares owned; fill at the open; pay the fee;
-    skip (and record) an order we cannot afford. Equity is valued at the close.
-    """
     cash, shares = float(cash), 0
     closes, rows, skipped, fees = [], [], [], 0.0
     for day, (date, opening, close) in enumerate(prices, start=1):
-        target = rule(day, list(closes))               # a copy, so the rule cannot edit history
+        target = rule(day, list(closes))             
         order = target - shares
         fee = abs(order) * opening * fee_rate
         new_cash = cash - order * opening - fee
         if order != 0 and new_cash < 0:
             skipped.append((date, order, f"need {order * opening + fee:.2f}, have {cash:.2f}"))
-            order, fee, new_cash = 0, 0.0, cash        # note it down and skip it
+            order, fee, new_cash = 0, 0.0, cash   
         cash, shares, fees = new_cash, shares + order, fees + fee
         equity = cash + shares * close
         rows.append({"date": date, "open": opening, "close": close, "order": order,"shares": shares, "fee": fee, "cash": cash, "equity": equity})
-        closes.append(close)                           # today's close becomes known only now
+        closes.append(close)                        
     return {"rows": rows, "skipped": skipped, "fees": fees}
 
 
-# ----------------------------------------------------------------- the rules
+# the rules
 def rule_a(day, past_closes):
-    """Lab rule: own 5 shares from day 2's open until day 5's open. No prediction."""
     return 5 if 2 <= day < 5 else 0
 
 
 def rule_b(day, past_closes, window=3, qty=5):
-    """Each evening: if today's close is above the average of the last `window` closes
-    (today included), want `qty` shares, else 0. Trade at the NEXT open.
-    `past_closes` ends with yesterday's close, which is 'today' for the evening decision."""
     if len(past_closes) < window:
         return 0
     return qty if past_closes[-1] > sum(past_closes[-window:]) / window else 0
 
 
-# ----------------------------------------------------------------- the numbers
+# the numbers
 def equity_curve(result):
     return [r["equity"] for r in result["rows"]]
 
@@ -80,7 +55,6 @@ def total_return(result, start_equity=1000.0):
 
 
 def max_drawdown(equities):
-    """Biggest fall from the best point so far, as a positive fraction."""
     peak, worst = equities[0], 0.0
     for e in equities:
         peak = max(peak, e)
@@ -93,15 +67,11 @@ def daily_account_returns(equities):
 
 
 def buy_and_hold(prices, qty=5, cash=1000.0, fee_rate=FEE_RATE):
-    """Benchmark: buy `qty` at the FIRST open, sell at the LAST open, same fees.
-    Not perfectly fair (it holds the stock for longer); say so when you report it."""
     b, s = prices[0][1], prices[-1][1]
     return cash + qty * (s - b) - fee_rate * qty * (b + s)
 
 
 def sharpe_like(equities):
-    """Mean / standard deviation of daily account returns (no annualising, no risk-free).
-    Meaningless on five days; here so you can see the formula."""
     r = [x for x in daily_account_returns(equities) if x is not None]
     if len(r) < 2:
         return float("nan")

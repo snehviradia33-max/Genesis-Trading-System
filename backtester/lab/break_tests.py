@@ -1,17 +1,4 @@
-"""Validator's helper: try to break the lab program (Guide 01, section 7).
 
-    python break_tests.py                          # tests the Python program, run.py
-    python break_tests.py --cmd "./demo"           # tests the C++ program (Windows: ".\\demo.exe")
-    python break_tests.py --md                     # also print a table to paste into VALIDATION.md
-
-Each test changes ONE thing in a temporary copy of lab_prices.csv (your file is never
-touched), predicts the answer FIRST using the formula from the guide, then runs the
-program and compares. The expected values here are computed independently of run.py,
-from:   final equity = C + n*(S - B) - fee*n*(B + S)
-
-This automates the arithmetic. It does not replace thinking: the validator should still
-read the code and look for things these tests cannot see.
-"""
 from __future__ import annotations
 
 import argparse
@@ -24,13 +11,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BASE = (HERE / "lab_prices.csv").read_text(encoding="utf-8").strip().splitlines()
-# BASE[0] is the header; BASE[1..5] are days 1..5
 START_CASH, QTY, FEE = 1000.0, 5, 0.001
 
 
 def split_cmd(cmd, posix=None):
-    """Split a command string into argv. On Windows shlex keeps the quote characters
-    inside each token, which breaks paths like "D:\\My Folder\\python.exe", so strip them."""
     posix = (os.name != "nt") if posix is None else posix
     out = []
     for t in shlex.split(cmd, posix=posix):
@@ -41,7 +25,6 @@ def split_cmd(cmd, posix=None):
 
 
 def expected_final(cash, n, buy_open, sell_open, fee=FEE):
-    """Guide's closed form for: buy n at buy_open, sell n at sell_open, fee on both."""
     return cash + n * (sell_open - buy_open) - fee * n * (buy_open + sell_open)
 
 
@@ -59,11 +42,9 @@ def last_equity(lines):
 
 
 def with_row(day, date=None, open_=None, close=None):
-    """BASE with one row changed. day is 1-5."""
     rows = list(BASE)
     d, o, c = rows[day].split(",")
-    rows[day] = ",".join([date or d, str(open_ if open_ is not None else o),
-                          str(close if close is not None else c)])
+    rows[day] = ",".join([date or d, str(open_ if open_ is not None else o),str(close if close is not None else c)])
     return rows
 
 
@@ -77,7 +58,6 @@ def main():
     def record(name, change, should, ok, got):
         results.append((name, change, should, "PASS" if ok else "FAIL", got))
 
-    # baseline: the program must reproduce expected.txt before we break anything
     code, base_lines, _ = run_program(a.cmd, BASE)
     expected_txt = (HERE / "expected.txt").read_text().strip().splitlines()
     record("Baseline", "nothing", "output equals expected.txt",

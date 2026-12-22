@@ -1,13 +1,4 @@
-"""Check our adjusted closes against Yahoo Finance (a SECOND, independent source).
 
-    pip install yfinance
-    python -m data.second_source
-
-Compare like with like: our close is split/bonus-adjusted but NOT dividend-adjusted,
-so we compare with Yahoo's plain 'Close' (auto_adjust=False), not 'Adj Close'.
-Yahoo is unofficial and sometimes wrong, so a mismatch means 'look into it', not
-'we are wrong'. Needs internet; the result goes to data/logs/second_source_report.csv.
-"""
 from __future__ import annotations
 
 import pandas as pd
@@ -16,10 +7,10 @@ from data import config
 
 
 def fetch_yahoo_close(ticker: str, start, end) -> pd.Series:
-    import yfinance as yf   # imported here so the rest of the pipeline needs no yfinance
+    import yfinance as yf  
     df = yf.download(f"{ticker}.NS", start=str(start), end=str(end), auto_adjust=False,
                      progress=False)
-    if isinstance(df.columns, pd.MultiIndex):      # newer yfinance returns 2-level columns
+    if isinstance(df.columns, pd.MultiIndex):    
         df.columns = df.columns.get_level_values(0)
     s = df["Close"].copy()
     s.index = pd.to_datetime(s.index).tz_localize(None).normalize()
@@ -34,7 +25,7 @@ def compare(clean: pd.DataFrame, n: int = 20, seed: int = 7, tol: float = 0.01,
         lo, hi = g["date"].min(), g["date"].max() + pd.Timedelta(days=1)
         try:
             ys = fetch(ticker, lo.date(), hi.date())
-        except Exception as exc:            # network errors, delisted tickers ...
+        except Exception as exc:           
             rows += [(r.date.date(), ticker, r.close, None, None, f"fetch failed: {exc}")
                      for r in g.itertuples()]
             continue

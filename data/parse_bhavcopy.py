@@ -1,16 +1,4 @@
-"""Step 3: turn raw bhavcopy zips into ONE table with ONE schema.
 
-Output columns (the first seven are "Contract 1"):
-    date, ticker, open, high, low, close, volume     + isin, value (rupees traded)
-
-Two input formats exist:
-    * legacy (before 8 Jul 2024): SYMBOL, SERIES, OPEN, ... TIMESTAMP like 05-JUL-2024
-    * UDiFF  (from 8 Jul 2024):   TckrSymb, SctySrs, OpnPric, ... TradDt like 2024-07-08
-We map both onto the same names. Only the EQ series is kept.
-
-Dates are parsed with an EXPLICIT format, never guessed, so 03-04 can never be
-read as 3 April in one file and 4 March in another.
-"""
 from __future__ import annotations
 
 import logging

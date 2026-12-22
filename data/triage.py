@@ -1,22 +1,4 @@
-"""Step 12 helper: turn the two to-do lists into worksheets, then apply YOUR decisions.
 
-The script never decides anything for you. It only does the bookkeeping:
-
-  python -m data.triage                  1. build worksheets from the latest build
-  (edit the 'resolution' / 'factor' + 'reason' columns in the worksheets)
-  python -m data.triage --apply          2. copy the filled-in rows into
-                                            data/reference/flag_resolutions.csv and
-                                            data/reference/manual_actions.csv
-  python -m data.build                   3. rebuild; unresolved flags should shrink
-
-Bulk option (only after you have LOOKED at the rows of that check):
-  python -m data.triage --accept not_a_weekday --reason "special Saturday session, row kept"
-It lists the rows first and asks for confirmation (use --yes to skip the question).
-
-Worksheets live in data/logs/:
-  triage_worksheet.csv   one row per UNRESOLVED flag (fill the 'resolution' column)
-  manual_worksheet.csv   one row per unparsed corporate action (fill 'factor' AND 'reason')
-"""
 from __future__ import annotations
 
 import argparse
@@ -65,7 +47,7 @@ def _date10(s: pd.Series) -> pd.Series:
     return s.fillna("").astype(str).str[:10]
 
 
-# -------------------------------------------------------------- 1. build worksheets
+# 1. build worksheets
 def make_worksheets() -> dict:
     config.LOG_DIR.mkdir(parents=True, exist_ok=True)
     out = {"flags": 0, "review": 0}
@@ -99,7 +81,7 @@ def make_worksheets() -> dict:
     return out
 
 
-# ------------------------------------------------------------ 2. apply your decisions
+# 2. apply your decisions
 def apply_worksheets() -> dict:
     done = {"flags": 0, "manual": 0, "skipped_manual": 0}
 
@@ -146,7 +128,7 @@ def apply_worksheets() -> dict:
     return done
 
 
-# --------------------------------------------------------------- bulk accept (careful)
+#  bulk accept 
 def accept_check(check: str, reason: str, ticker: str | None = None,
                  yes: bool = False) -> int:
     if len(reason.strip()) < 10:

@@ -31,15 +31,15 @@ OLD_URL = ("https://nsearchives.nseindia.com/content/historical/EQUITIES/"
 NEW_URL = ("https://nsearchives.nseindia.com/content/cm/"
            "BhavCopy_NSE_CM_0_0_0_{yyyymmdd}_F_0000.csv.zip")
 HOME_URL = "https://www.nseindia.com"
-REQUEST_DELAY_SECONDS = 1.5   # be polite: one request at a time, with a pause
+REQUEST_DELAY_SECONDS = 1.5   
 
-# ---------------------------------------------------------------- universe
-UNIVERSE_N_PER_BUCKET = 20        # 20 large + 20 mid + 20 small = 60 (guide wants >= 50)
-UNIVERSE_SEED = 42                # fixed seed => the same 60 stocks on every rebuild
-UNIVERSE_MIN_AVG_VALUE = 5_000_000  # rupees traded per day; filters out dead stocks
-UNIVERSE_SELECTION_MONTHS = 12    # size/liquidity measured over the FIRST year only
+# universe
+UNIVERSE_N_PER_BUCKET = 20        
+UNIVERSE_SEED = 42              
+UNIVERSE_MIN_AVG_VALUE = 5_000_000 
+UNIVERSE_SELECTION_MONTHS = 12   
 
-# ---------------------------------------------------------------- checks
-MOVE_THRESHOLD = 0.20             # flag daily moves beyond +/-20%
-MIN_ROWS_FOR_TRADING_DAY = 300    # a date is a market trading day if >= this many EQ rows
-COUNT_FLAG_RATIO = 0.95           # flag if rows < 95% of expected
+# checks
+MOVE_THRESHOLD = 0.20           
+MIN_ROWS_FOR_TRADING_DAY = 300  
+COUNT_FLAG_RATIO = 0.95          
