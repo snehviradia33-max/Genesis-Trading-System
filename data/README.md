@@ -25,7 +25,7 @@ Daily: `python -m data.update_today`.
 
 ## Known problems / decisions (keep this honest)
 - Dividends are NOT adjusted. Demergers and rights issues are NOT adjusted (see corporate_actions_review.csv).
-- Stocks that move from EQ to BE series disappear from the EQ-only table; they show up as gaps/ends.
+- The parser keeps both EQ and BE series. BE trades have trade-for-trade restrictions.
 - Prices are rescaled by every new split, so each build records its date.
 
 ## Finding every inconsistency at once

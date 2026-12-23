@@ -1,2 +1,12 @@
 # symbol,ex_date(YYYY-MM-DD),factor,reason  (every row needs a written reason)
 symbol,ex_date,factor,reason
+ADVANIHOTR,2024-03-20,2,1:1 bonus issue
+BBOX,2022-05-13,5,Face value split from Rs 10 to Rs 2
+SBCL,2022-10-12,1.5,1:2 bonus issue
+THEMISMED,2023-10-10,10,Face value split from Rs 10 to Rs 1
+VBL,2022-06-06,1.5,1:2 bonus issue
+VBL,2023-06-15,2,Face value split from Rs 10 to Rs 5
+VBL,2024-09-12,2.5,Face value split from Rs 5 to Rs 2
+WIPRO,2024-12-03,2,1:1 bonus issue
+CUPID,2024-04-04,20,10:1 split and 1:1 bonus issue confirmed in NSE filings
+CUPID,2026-03-09,5,4:1 bonus issue confirmed by NSE

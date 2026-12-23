@@ -6,7 +6,7 @@ Output columns (the first seven are "Contract 1"):
 Two input formats exist:
     * legacy (before 8 Jul 2024): SYMBOL, SERIES, OPEN, ... TIMESTAMP like 05-JUL-2024
     * UDiFF  (from 8 Jul 2024):   TckrSymb, SctySrs, OpnPric, ... TradDt like 2024-07-08
-We map both onto the same names. Only the EQ series is kept.
+We map both formats to the same column names and keep both EQ and BE series.
 
 Dates are parsed with an EXPLICIT format, never guessed, so 03-04 can never be
 read as 3 April in one file and 4 March in another.
@@ -57,7 +57,7 @@ def parse_frame(raw: pd.DataFrame, fmt: str | None = None) -> pd.DataFrame:
 
     df = raw[list(mapping)].rename(columns=mapping)
     df["series"] = df["series"].str.strip()
-    df = df[df["series"] == "EQ"].copy()           # keep equity series only
+    df = df[df["series"].isin(["EQ", "BE"])].copy()         # EQ and BE series are kept.
     df["ticker"] = df["ticker"].str.strip().str.upper()
     df["isin"] = df["isin"].str.strip()
 
@@ -68,7 +68,7 @@ def parse_frame(raw: pd.DataFrame, fmt: str | None = None) -> pd.DataFrame:
         df[col] = pd.to_numeric(df[col], errors="coerce")
     bad = df[NUMERIC[:5]].isna().any(axis=1).sum()
     if bad:   # loud failure: fix the parser, do not quietly drop rows
-        raise ValueError(f"{bad} EQ rows have non-numeric price/volume")
+        raise ValueError(f"{bad} EQ/BE rows have non-numeric price/volume")
     df["volume"] = df["volume"].astype("int64")
     return df[CANON + EXTRA]
 
