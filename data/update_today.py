@@ -1,4 +1,11 @@
+"""'Add today': fetch every bhavcopy since the last build, then rebuild.
 
+    python -m data.update_today
+
+Rebuilding from the raw folder is deliberate: if a new split appeared, EVERY earlier
+adjusted price must be rescaled, and a rebuild does that correctly. Parsing ~1,250
+small zips takes about a minute, so this is fine to run daily.
+"""
 from __future__ import annotations
 
 import logging

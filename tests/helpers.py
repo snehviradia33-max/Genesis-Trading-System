@@ -1,3 +1,4 @@
+"""Builders for tiny fake bhavcopy files, so tests need no internet."""
 import io
 import zipfile
 

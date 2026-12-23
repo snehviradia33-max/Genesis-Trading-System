@@ -1,4 +1,17 @@
+"""Step 1 (done after parsing): choose the universe of stocks, reproducibly.
 
+How the 60 stocks are picked (write this in your README too):
+  1. Look only at the FIRST year of the window. Using the first year, not today,
+     means we pick stocks that existed back then, including ones that were later
+     delisted. That reduces survivorship bias (a universe of today's winners).
+  2. Keep stocks that traded on >= 90% of those days and averaged at least
+     UNIVERSE_MIN_AVG_VALUE rupees traded per day (removes dead stocks).
+  3. Rank by average traded value and cut into three equal buckets:
+     large / mid / small. Traded value is our size proxy.
+  4. Randomly sample the same number from each bucket with a FIXED seed.
+
+Ticker renames are handled first, so one company stays one series.
+"""
 from __future__ import annotations
 
 import logging
@@ -11,6 +24,8 @@ log = logging.getLogger(__name__)
 
 
 def ticker_rename_map(map_path=None) -> dict:
+    """{OLD: NEW} from data/reference/ticker_map.csv (columns old_ticker,new_ticker,note).
+    Used for prices AND for corporate-action symbols, so both agree on one name per company."""
     map_path = map_path or (config.REF_DIR / "ticker_map.csv")
     if not map_path.exists():
         return {}
@@ -22,6 +37,7 @@ def ticker_rename_map(map_path=None) -> dict:
 
 
 def apply_ticker_map(df: pd.DataFrame, map_path=None) -> pd.DataFrame:
+    """Rename old tickers to their new names. Missing file = no renames."""
     rename = ticker_rename_map(map_path)
     if not rename:
         return df
@@ -31,6 +47,8 @@ def apply_ticker_map(df: pd.DataFrame, map_path=None) -> pd.DataFrame:
 
 
 def market_trading_days(df: pd.DataFrame, min_rows: int | None = None) -> pd.DatetimeIndex:
+    """A 'market trading day' = a date on which at least min_rows EQ stocks traded.
+    Derived from the data itself, so it needs no holiday calendar."""
     min_rows = min_rows or config.MIN_ROWS_FOR_TRADING_DAY
     counts = df.groupby("date").size()
     return pd.DatetimeIndex(counts[counts >= min_rows].index).sort_values()
@@ -58,11 +76,12 @@ def select_universe(df: pd.DataFrame, n_per_bucket: int | None = None,
     if len(elig) < 3 * n_per_bucket:
         log.warning("Only %d eligible stocks for %d requested", len(elig), 3 * n_per_bucket)
 
+    # rank(method='first') breaks ties so qcut always gets three equal buckets
     elig["bucket"] = pd.qcut(elig["avg_value"].rank(method="first"), 3,
                              labels=["small", "mid", "large"])
     elig = elig.reset_index()
     parts = []
-    for bucket in ["large", "mid", "small"]:         
+    for bucket in ["large", "mid", "small"]:          # explicit loop: same on every pandas version
         b = elig[elig["bucket"] == bucket]
         parts.append(b.sample(n=min(n_per_bucket, len(b)), random_state=seed))
     picks = pd.concat(parts, ignore_index=True)

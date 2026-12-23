@@ -1,6 +1,9 @@
 # DESIGN: the order book and matching engine (Week 1, Guide 02)
 
-> 
+> This file describes what `book.py` / `book.cpp` actually do. The guide wants YOUR design
+> record, so after you have read it, rewrite each section in your own words and change
+> anything your own program does differently. The test for a good DESIGN.md (guide, section 10):
+> your teammate can answer "what happens to C after line 5?" from it, without opening your code.
 
 ## 1. What this is, and what it is not
 

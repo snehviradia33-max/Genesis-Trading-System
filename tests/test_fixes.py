@@ -1,3 +1,4 @@
+"""Regression tests for problems found in the review of Week 0/1 (each one failed before the fix)."""
 import contextlib
 import io
 import json
@@ -49,23 +50,25 @@ def _recorded(tmp):
     return p.read_text().split() if p.exists() else []
 
 
-# F1 downloader
+# ------------------------------------------------------------- F1 downloader
 def test_wrong_url_aborts_fast_and_records_nothing(dl):
     s = Session(lambda url: Resp(404))
     with pytest.raises(RuntimeError, match="URL pattern"):
         download_range(date(2023, 1, 2), date(2023, 12, 29), delay=0, max_retries=1, session=s,
                        today=date(2026, 12, 18))
-    assert s.calls == 8                    
-    assert _recorded(dl) == []             
+    assert s.calls == 8                      # stopped after 8 requests, not 260
+    assert _recorded(dl) == []               # so fixing the URL and re-running works
 
 
 def test_recent_404_is_retried_next_time_not_remembered(dl):
+    """Running before NSE publishes today's file must not blacklist today."""
     def plan(url):
         return Resp(200, b"PK..") if any(x in url for x in ("20261214", "20261215")) else Resp(404)
     r = download_range(date(2026, 12, 14), date(2026, 12, 18), delay=0, max_retries=1,
                        session=Session(plan), today=date(2026, 12, 18))
     assert r["ok"] == 2 and len(r["too_recent"]) == 3
     assert _recorded(dl) == []
+    # later in the evening the file exists: the same call now fetches it
     r2 = download_range(date(2026, 12, 14), date(2026, 12, 18), delay=0, max_retries=1,
                         session=Session(lambda u: Resp(200, b"PK..")), today=date(2026, 12, 18))
     assert r2["ok"] == 3
@@ -73,13 +76,13 @@ def test_recent_404_is_retried_next_time_not_remembered(dl):
 
 def test_old_holidays_are_remembered_once_files_are_arriving(dl):
     def plan(url):
-        return Resp(404) if "26JAN2023" in url else Resp(200, b"PK..")    
+        return Resp(404) if "26JAN2023" in url else Resp(200, b"PK..")      # 26 Jan: Republic Day (old URL style)
     r = download_range(date(2023, 1, 23), date(2023, 1, 27), delay=0, max_retries=1,
                        session=Session(plan), today=date(2026, 12, 18))
     assert r["ok"] == 4 and _recorded(dl) == ["2023-01-26"]
 
 
-# F2 renames and corporate actions
+# ------------------------------------------------------------- F2 renames and corporate actions
 def test_action_filed_under_old_symbol_applies_to_renamed_stock(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "REF_DIR", tmp_path / "ref")
     monkeypatch.setattr(config, "LOG_DIR", tmp_path / "logs")
@@ -93,7 +96,7 @@ def test_action_filed_under_old_symbol_applies_to_renamed_stock(tmp_path, monkey
     assert sorted(actions["factor"]) == [2.0, 2.0] and set(actions["ticker"]) == {"NEWCO"}
 
 
-#  F5 partial-day rows
+# ------------------------------------------------------------- F5 partial-day rows
 def test_rows_on_a_date_the_market_did_not_count_are_flagged(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "LOG_DIR", tmp_path)
     monkeypatch.setattr(config, "REF_DIR", tmp_path)
@@ -107,7 +110,7 @@ def test_rows_on_a_date_the_market_did_not_count_are_flagged(tmp_path, monkeypat
     assert len(f) == 1 and f["date"].iloc[0] == days[4]
 
 
-# F6 split vs crash
+# ------------------------------------------------------------- F6 split vs crash
 NOACT = pd.DataFrame(columns=["ticker", "ex_date", "factor", "kind", "purpose"])
 
 
@@ -129,7 +132,7 @@ def test_real_split_with_permanent_volume_shift_is_recognised():
     assert sus["confidence"].iloc[0] == "consistent with split" and sus["factor_guess"].iloc[0] == 2
 
 
-#  F3 + F4 the lab
+# ------------------------------------------------------------- F3 + F4 the lab
 @pytest.mark.parametrize("kwargs", [
     {"shares_to_trade": -5}, {"shares_to_trade": 0}, {"buy_day": 4, "sell_day": 2},
     {"buy_day": 3, "sell_day": 3}, {"cash": 0}, {"fee_rate": 1.5}])

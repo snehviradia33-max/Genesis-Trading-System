@@ -1,4 +1,19 @@
+"""Check YOUR hand-worked worksheet.csv against the engine, line by line.
 
+    python check_worksheet.py                    # reads worksheet.csv and orders.txt here
+    python check_worksheet.py my_sheet.csv
+
+Fill in three columns for each input line (the guide's section 4):
+    bids_after       the buy side after that line, best first, like  D:6   or  D:6, G:2
+    asks_after       the sell side after that line, best first, like  B:3, C:5, A:4
+    traded_so_far    total shares traded so far (a number)
+Write - (or leave blank) for an empty side. 'B:3' means order B has 3 shares waiting.
+The what_happened column is for your own words and is not checked.
+
+It reports the FIRST line where your book differs from the engine, which is exactly the
+guide's advice for when you and your teammate disagree. It does not show the answers for
+lines you have not filled in, so work first, then check.
+"""
 from __future__ import annotations
 
 import argparse

@@ -17,19 +17,20 @@ def messy(tmp_path, monkeypatch):
     for d in (config.RAW_DIR, config.LOG_DIR, config.CLEAN_DIR, config.REF_DIR / "corporate_actions"):
         d.mkdir(parents=True)
     good = [row(f"T{i}", 100 + i) for i in range(8)]
+    # Mon 3 Jun .. Fri 14 Jun 2024, with specific damage
     for d in pd.bdate_range("2024-06-03", "2024-06-14"):
         make_zip(config.RAW_DIR / f"{d.date()}.zip", d.date(), good)
-    (config.RAW_DIR / "2024-06-05.zip").write_bytes(b"x" * 500)                   
-    (config.RAW_DIR / "2024-06-06.zip").write_bytes(b"")                            
-    make_zip(config.RAW_DIR / "2024-06-07.zip", date(2024, 6, 3), good)            
-    make_zip(config.RAW_DIR / "2024-06-10.zip", date(2024, 6, 10), good[:2])       
-    (config.RAW_DIR / "2024-06-12.zip").unlink()                                     
+    (config.RAW_DIR / "2024-06-05.zip").write_bytes(b"x" * 500)                      # corrupt zip
+    (config.RAW_DIR / "2024-06-06.zip").write_bytes(b"")                              # empty file
+    make_zip(config.RAW_DIR / "2024-06-07.zip", date(2024, 6, 3), good)               # wrong date inside
+    make_zip(config.RAW_DIR / "2024-06-10.zip", date(2024, 6, 10), good[:2])          # partial (2 rows)
+    (config.RAW_DIR / "2024-06-12.zip").unlink()                                       # never downloaded
     return tmp_path
 
 
 def test_audit_raw_finds_every_kind_of_damage(messy):
     n, parsed_ok, problems = diagnose.audit_raw()
-    assert n == 9 and parsed_ok == 6   
+    assert n == 9 and parsed_ok == 6   # 10 weekdays - 1 deleted; 3 of the 9 are unreadable
     assert {"corrupt_zip", "not_a_zip_or_empty", "filename_date_mismatch", "few_rows", "missing_day"} \
         <= set(problems)
     assert problems["corrupt_zip"][0][0] == "2024-06-05.zip"
@@ -57,6 +58,8 @@ def _clean():
     days = pd.bdate_range("2024-01-01", periods=30)
     rows = []
     for i, d in enumerate(days):
+        # RAW series: unrecorded 5:1 split on day 10 (price /5, volume x5),
+        #             a -40% real drop on day 20, a recorded split on day 25
         price, vol = 500.0, 100
         if i >= 10:
             price, vol = 100.0, 500
@@ -74,10 +77,10 @@ def test_suspected_splits_found_and_recorded_ones_skipped():
     actions = pd.DataFrame([{"ticker": "KNOWN", "ex_date": days[25], "factor": 5.0, "kind": "split",
                              "purpose": ""}])
     sus = diagnose.suspected_splits(clean, actions)
-    assert "KNOWN" not in set(sus["ticker"])                     
+    assert "KNOWN" not in set(sus["ticker"])                       # already recorded: not reported
     assert "QUIET" not in set(sus["ticker"])
     split = sus[(sus["ticker"] == "SPLITCO") & (sus["date"] == days[10].date())].iloc[0]
-    assert split["factor_guess"] == 5 and split["confidence"] == "consistent with split" 
+    assert split["factor_guess"] == 5 and split["confidence"] == "consistent with split"   # volume level x5 for good
     drop = sus[(sus["ticker"] == "SPLITCO") & (sus["date"] == days[20].date())].iloc[0]
     assert pd.isna(drop["factor_guess"]) and drop["confidence"] == "not split-like"
 

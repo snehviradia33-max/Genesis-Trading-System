@@ -1,4 +1,23 @@
+"""Section 8, steps 1-3: build your OWN five-day lab folder from your Week 0 data.
 
+    python make_own_lab.py --ticker RELIANCE
+    python make_own_lab.py --ticker RELIANCE --start 2025-03-10 --shares 10 --buy-day 2 --sell-day 4
+
+What it does:
+  1. Reads your clean table READ-ONLY (data/clean/prices_clean.parquet, else prices.csv).
+     Your raw and clean files are never modified.
+  2. Finds five trading days in a row for that stock where:
+       * every day exists for the stock, and they are consecutive MARKET trading days
+       * no split or bonus has its ex-date inside the five days
+  3. Writes backtester/lab_own/lab_prices.csv  (date,open,close; plain numbers, ISO dates,
+     oldest first). It uses the RAW prices (what really traded), not the adjusted ones.
+  4. Chooses your rule (buy day, sell day, shares) and a starting cash that comfortably
+     pays for the buy plus the fee, and writes rule.json.
+  5. Copies run.py, run.cpp and the VALIDATION template into the new folder,
+     and runs run.py once to save actual.txt.
+
+The practice folder (backtester/lab) is left exactly as it is, as the guide asks.
+"""
 from __future__ import annotations
 
 import argparse
@@ -23,7 +42,8 @@ def load_table(clean_dir: Path) -> pd.DataFrame:
         if {"raw_open", "raw_close"} <= set(df.columns):
             return df.assign(use_open=df["raw_open"], use_close=df["raw_close"])
     if csv.exists():
-        print("NOTE: raw columns not found, using prices.csv (split-adjusted). Fine only if ""your five days are recent; check the prices against NSE.")
+        print("NOTE: raw columns not found, using prices.csv (split-adjusted). Fine only if "
+              "your five days are recent; check the prices against NSE.")
         df = pd.read_csv(csv, parse_dates=["date"])
         return df.assign(use_open=df["open"], use_close=df["close"])
     raise SystemExit(f"No clean table in {clean_dir}. Run python -m data.build first.")
@@ -38,7 +58,7 @@ def find_window(df: pd.DataFrame, ticker: str, actions: pd.DataFrame, start=None
         if not starts:
             raise SystemExit(f"{start} is not a trading day in your data.")
         order = starts
-    else: 
+    else:   # start from the middle of the data and search outward, so we avoid the edges
         mid = len(all_days) // 2
         order = sorted(range(len(all_days) - n + 1), key=lambda i: abs(i - mid))
     for i in order:
@@ -71,25 +91,26 @@ def main():
     try:
         from data.corporate_actions import load_actions
         actions, _ = load_actions([ticker])
-    except Exception as exc:   
+    except Exception as exc:   # no corporate-action files yet
         print("NOTE: could not read corporate actions:", exc)
         actions = pd.DataFrame(columns=["ticker", "ex_date"])
 
     window = find_window(df, ticker, actions, a.start)
     rows = (df[(df["ticker"] == ticker) & (df["date"].isin(window))]
             .sort_values("date")[["date", "use_open", "use_close"]])
-    rows = rows.assign(date=rows["date"].dt.strftime("%Y-%m-%d"),use_open=rows["use_open"].round(2), use_close=rows["use_close"].round(2))
+    rows = rows.assign(date=rows["date"].dt.strftime("%Y-%m-%d"),
+                       use_open=rows["use_open"].round(2), use_close=rows["use_close"].round(2))
 
     a.out.mkdir(parents=True, exist_ok=True)
     csv_path = a.out / "lab_prices.csv"
     with open(csv_path, "w", newline="") as f:
         f.write("date,open,close\n")
         for r in rows.itertuples(index=False):
-            f.write(f"{r.date},{r.use_open:.2f},{r.use_close:.2f}\n") 
+            f.write(f"{r.date},{r.use_open:.2f},{r.use_close:.2f}\n")   # no rupee sign, no commas
 
     buy_open = float(rows["use_open"].iloc[a.buy_day - 1])
     need = a.shares * buy_open * 1.001
-    cash = math.ceil(need * 1.2 / 1000) * 1000        
+    cash = math.ceil(need * 1.2 / 1000) * 1000          # at least 20% headroom, round number
     rule = {"ticker": ticker, "days": list(rows["date"]), "cash": cash, "shares": a.shares,
             "buy_day": a.buy_day, "sell_day": a.sell_day, "fee": 0.001,
             "source": "RAW prices from data/clean/prices_clean.parquet (raw_open, raw_close)"}
@@ -97,7 +118,8 @@ def main():
 
     for name in ("run.py", "run.cpp", "VALIDATION.md"):
         shutil.copy(HERE / name, a.out / name)
-    cmd = (f"python run.py --prices lab_prices.csv --cash {cash} --buy-day {a.buy_day} "f"--sell-day {a.sell_day} --shares {a.shares}")
+    cmd = (f"python run.py --prices lab_prices.csv --cash {cash} --buy-day {a.buy_day} "
+           f"--sell-day {a.sell_day} --shares {a.shares}")
     r = subprocess.run([sys.executable] + cmd.split()[1:], cwd=a.out, capture_output=True, text=True)
     (a.out / "actual.txt").write_text(r.stdout)
     print(f"Wrote {a.out}")
@@ -105,7 +127,7 @@ def main():
     print(f"\nRule: buy {a.shares} on day {a.buy_day}, sell on day {a.sell_day}, start cash {cash}")
     try:
         shown = a.out.relative_to(ROOT)
-    except ValueError:   
+    except ValueError:      # --out outside the repo
         shown = a.out
     print(f"Run : cd {shown} && {cmd} > actual.txt")
     print("Then: python ../lab/own_report.py --dir .   (final-equity check + your three lines)")

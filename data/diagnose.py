@@ -54,6 +54,7 @@ def _classify(msg: str) -> str:
     return "other"
 
 
+# --------------------------------------------------------------------- part 1
 def audit_raw(raw_dir=None, min_rows=None):
     raw_dir = raw_dir or config.RAW_DIR
     min_rows = min_rows or config.MIN_ROWS_FOR_TRADING_DAY
@@ -99,6 +100,7 @@ def audit_raw(raw_dir=None, min_rows=None):
         if dup:
             problems["duplicate_symbols"].append((f.name, f"{dup} repeated symbols"))
 
+    # days that were never obtained: weekdays in range, not downloaded, not recorded as 'no file'
     if files:
         have = {date.fromisoformat(f.stem) for f in files if len(f.stem) == 10}
         absent_file = config.LOG_DIR / "no_file_dates.txt"
@@ -113,6 +115,7 @@ def audit_raw(raw_dir=None, min_rows=None):
     return n_files, len(good_dates), problems
 
 
+# --------------------------------------------------------------------- part 2
 def suspected_splits(clean: pd.DataFrame, actions: pd.DataFrame, move=None, tol=0.08):
     """Large one-day price moves on days with no recorded action, matched to common ratios."""
     move = move or config.MOVE_THRESHOLD
@@ -121,7 +124,7 @@ def suspected_splits(clean: pd.DataFrame, actions: pd.DataFrame, move=None, tol=
     s = clean.sort_values(["ticker", "date"]).copy()
     s["prev_p"] = s.groupby("ticker")[price_col].shift()
     s["prev_v"] = s.groupby("ticker")[vol_col].shift()
-    s["ratio"] = s["prev_p"] / s[price_col]                
+    s["ratio"] = s["prev_p"] / s[price_col]                 # >1 means the price fell
     s = s[s["prev_p"].notna() & ((s["ratio"] > 1 + move) | (s["ratio"] < 1 / (1 + move)))]
     known = defaultdict(list)
     for a in actions.itertuples():
@@ -130,7 +133,7 @@ def suspected_splits(clean: pd.DataFrame, actions: pd.DataFrame, move=None, tol=
     out = []
     for r in s.itertuples():
         if any(abs((r.date - e).days) <= 5 for e in known.get(r.ticker, [])):
-            continue                                  
+            continue                                         # an action is already recorded nearby
         ratio = r.ratio
         match = None
         for f in COMMON_FACTORS:
@@ -140,10 +143,13 @@ def suspected_splits(clean: pd.DataFrame, actions: pd.DataFrame, move=None, tol=
                 match = 1 / f
             if match:
                 break
+        # A split moves the volume LEVEL for good (x factor on every later day). A crash on news
+        # spikes the volume and then fades back within a few days. So compare the SETTLED level
+        # (days 3-10 after) with the level before. With fewer than 3 settled days we cannot tell.
         v = vols[r.ticker]
         pos = v.index.get_loc(r.date)
-        before = v.iloc[max(0, pos - 10):pos]    
-        after = v.iloc[pos + 3:pos + 11]           
+        before = v.iloc[max(0, pos - 10):pos]        # the 10 days before the event
+        after = v.iloc[pos + 3:pos + 11]             # skip 3 noisy days, then up to 8 settled days
         persist = (after.median() / before.median()
                    if len(before) >= 3 and len(after) >= 3 and before.median() > 0 else float("nan"))
         persistent = match is not None and persist == persist and abs(persist / match - 1) < 0.35
@@ -167,7 +173,7 @@ def audit_clean():
     return clean, flags, suspected_splits(clean, actions, tol=0.08)
 
 
-#  report
+# --------------------------------------------------------------------- report
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--raw-only", action="store_true")

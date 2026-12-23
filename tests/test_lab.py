@@ -1,3 +1,4 @@
+"""Week 1 lab: both programs, the validator tests, and the own-data scripts."""
 import json
 import shutil
 import subprocess

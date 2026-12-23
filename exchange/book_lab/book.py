@@ -1,4 +1,29 @@
+"""Week 1, Guide 02: an order book and a matching engine (the simple design).
 
+Design in one line: ONE list of waiting orders, kept in the order they arrived, plus a
+set of every ID ever seen so nobody can reuse one.
+
+Input  (orders.txt, one line per event, each line arrives after the one above it):
+    L <id> <B|S> <price> <shares>     limit order: trade at this price or better
+    M <id> <B|S> 0 <shares>           market order: trade now at any price (the 0 is ignored)
+    X <id>                            cancel whatever is left of that order
+Output (one line per thing that happens):
+    REST   id price shares_left       the order now waits in the book
+    FILL   incoming resting price n   n shares traded, at the WAITING order's price
+    CANCEL id shares_left             a cancel worked
+    EXPIRE id shares_left             a market order could not get its last shares
+    REJECT id                         bad cancel, or a reused ID. Nothing changed
+    OPEN   id side price shares_left  at the end: every order still waiting, in arrival order
+
+Run (in the folder that holds orders.txt):
+    python book.py                     prints the events
+    python book.py --trace             also shows both sides of the book after every line
+    python book.py --state --upto 4    best bid / best ask after the first 4 lines
+    python book.py my_orders.txt       read a different file
+
+The two rules (price-time priority): better price first; at the same price, whoever
+arrived first. A trade always happens at the WAITING order's price.
+"""
 from __future__ import annotations
 
 import argparse
@@ -9,23 +34,25 @@ from dataclasses import dataclass
 @dataclass
 class Order:
     id: str
-    side: str   
+    side: str       # 'B' (buy) or 'S' (sell)
     price: int
-    shares: int     
-    seq: int    
+    shares: int     # shares STILL waiting (goes down as the order is filled)
+    seq: int        # arrival number: the tie-breaker, and the order of the OPEN list
 
 
 class BadRow(ValueError):
     """A line of orders.txt that is not a valid L, M or X line."""
 
 
-# reading the file
+# ------------------------------------------------------------------ reading the file
 def parse_orders(lines):
+    """Turn text lines into tuples. Validates EVERYTHING before anything runs, so a bad
+    row means nothing is printed at all (not half an answer)."""
     rows = []
     for number, raw in enumerate(lines, start=1):
         text = raw.strip()
         if not text:
-            continue                              
+            continue                                   # blank lines are fine
         parts = text.split()
         try:
             kind = parts[0]
@@ -43,14 +70,14 @@ def parse_orders(lines):
     return rows
 
 
-# the book
+# ------------------------------------------------------------------ the book
 class Book:
     def __init__(self, check=False):
-        self.waiting: list[Order] = []   
-        self.seen: set[str] = set()       
+        self.waiting: list[Order] = []     # resting orders, oldest first
+        self.seen: set[str] = set()        # every ID ever used, even if filled or cancelled
         self.arrivals = 0
-        self.traded = 0                  
-        self.check = check                 
+        self.traded = 0                    # total shares traded so far
+        self.check = check                 # True = verify the invariants after every line
 
     # ---- looking at the book
     def best_bid(self):
@@ -62,50 +89,55 @@ class Book:
         return min(prices) if prices else None
 
     def ladder(self, side):
+        """[(id, shares), ...] best first: highest bid / lowest ask, earliest first on ties."""
         orders = [o for o in self.waiting if o.side == side]
         orders.sort(key=lambda o: (-o.price if side == "B" else o.price, o.seq))
         return [(o.id, o.shares) for o in orders]
 
     def _best_opposite(self, side):
+        """The best waiting order on the OTHER side, or None.
+        Tie rule: only replace the current pick when the new one is STRICTLY better.
+        Waiting orders are scanned oldest first, so on equal prices the oldest keeps winning."""
         best = None
         for o in self.waiting:
             if o.side == side:
                 continue
             if best is None:
                 best = o
-            elif side == "B" and o.price < best.price:    
+            elif side == "B" and o.price < best.price:      # buyer wants the CHEAPEST seller
                 best = o
-            elif side == "S" and o.price > best.price:    
+            elif side == "S" and o.price > best.price:      # seller wants the HIGHEST buyer
                 best = o
         return best
 
     # ---- events
     def new_order(self, kind, oid, side, price, shares):
         if oid in self.seen:
-            return [f"REJECT {oid}"]                       
+            return [f"REJECT {oid}"]                         # an ID can never be reused
         self.seen.add(oid)
         self.arrivals += 1
         out, remaining = [], shares
         while remaining > 0:
             best = self._best_opposite(side)
             if best is None:
-                break                                     
-            if kind == "L":                             
+                break                                        # nobody on the other side
+            if kind == "L":                                  # a limit is a boundary
                 if side == "B" and best.price > price:
                     break
                 if side == "S" and best.price < price:
                     break
             size = min(remaining, best.shares)
-            out.append(f"FILL {oid} {best.id} {best.price} {size}")   
+            out.append(f"FILL {oid} {best.id} {best.price} {size}")   # the WAITING order's price
+            remaining -= size
             best.shares -= size
             self.traded += size
             if best.shares == 0:
-                self.waiting.remove(best)                   
+                self.waiting.remove(best)                    # fully filled: leaves the book
         if remaining > 0:
-            if kind == "L":                                
+            if kind == "L":                                  # a limit order waits for the rest
                 self.waiting.append(Order(oid, side, price, remaining, self.arrivals))
                 out.append(f"REST {oid} {price} {remaining}")
-            else:                                         
+            else:                                            # a market order never waits
                 out.append(f"EXPIRE {oid} {remaining}")
         return out
 
@@ -114,7 +146,7 @@ class Book:
             if o.id == oid:
                 self.waiting.remove(o)
                 return [f"CANCEL {oid} {o.shares}"]
-        return [f"REJECT {oid}"]           
+        return [f"REJECT {oid}"]            # unknown, already filled, or already cancelled
 
     def process(self, row):
         out = self.cancel(row[1]) if row[0] == "X" else self.new_order(*row)
@@ -132,9 +164,11 @@ class Book:
         assert all(o.shares > 0 for o in self.waiting), "a waiting order has 0 shares"
         bid, ask = self.best_bid(), self.best_ask()
         assert bid is None or ask is None or bid < ask, "best bid is not below best ask"
+        # 4th rule (every fill takes the same shares off both sides) holds by construction:
+        # a FILL line carries ONE size and is applied to both orders.
 
 
-#  helpers for the CLI
+# ------------------------------------------------------------------ helpers for the CLI
 def fmt_side(pairs):
     return ", ".join(f"{i}:{n}" for i, n in pairs) if pairs else "-"
 

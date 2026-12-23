@@ -30,9 +30,9 @@ def test_worksheets_only_list_unresolved(dirs):
     assert out == {"flags": 2, "review": 1}
     ws = pd.read_csv(config.LOG_DIR / "triage_worksheet.csv", dtype=str)
     assert set(ws["ticker"]) == {"AAA", "BBB"}
-    assert (ws["resolution"].fillna("") == "").all()          
+    assert (ws["resolution"].fillna("") == "").all()            # blank: YOU decide
     mw = pd.read_csv(config.LOG_DIR / "manual_worksheet.csv", dtype=str)
-    assert mw["ex_date"].iloc[0] == "2023-09-13"            
+    assert mw["ex_date"].iloc[0] == "2023-09-13"                # converted to ISO
 
 
 def test_apply_copies_only_filled_rows(dirs):
@@ -42,14 +42,14 @@ def test_apply_copies_only_filled_rows(dirs):
     ws.loc[ws["ticker"] == "AAA", "resolution"] = "special Saturday session # kept"
     ws.to_csv(config.LOG_DIR / "triage_worksheet.csv", index=False)
     mw = pd.read_csv(config.LOG_DIR / "manual_worksheet.csv", dtype=str).fillna("")
-    mw["factor"] = "2"                                         
+    mw["factor"] = "2"                                            # reason missing -> must be skipped
     mw.to_csv(config.LOG_DIR / "manual_worksheet.csv", index=False)
 
     done = triage.apply_worksheets()
     assert done == {"flags": 1, "manual": 0, "skipped_manual": 1}
     res = pd.read_csv(config.REF_DIR / "flag_resolutions.csv", comment="#", dtype=str)
     assert list(res["ticker"]) == ["AAA"]
-    assert "#" not in res["resolution"].iloc[0]                
+    assert "#" not in res["resolution"].iloc[0]                  # '#' would break the csv
 
 
 def test_resolutions_flow_back_into_checks(dirs):
@@ -74,7 +74,7 @@ def test_accept_requires_real_reason(dirs):
         triage.accept_check("not_a_weekday", "ok", yes=True)
 
 
-#  hand check
+# ------------------------------------------------------------------ hand check
 def _clean(raw, factor_after_first):
     d = pd.bdate_range("2024-01-01", periods=len(raw))
     adj = [factor_after_first if i < 3 else 1.0 for i in range(len(raw))]
@@ -95,6 +95,6 @@ def test_hand_check_passes_on_correct_adjustment():
 
 
 def test_hand_check_catches_wrong_factor():
-    clean = _clean([100, 101, 99, 20, 20.2, 19.9], 2.0)        
+    clean = _clean([100, 101, 99, 20, 20.2, 19.9], 2.0)        # pipeline used 2 instead of 5
     r = hand_check(clean, _act(clean["date"][3], 2.0), "X", clean["date"][3], 2.0)
     assert r["verdict"].startswith("CHECK")

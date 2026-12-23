@@ -1,4 +1,21 @@
+"""Step 6: sanity checks. Checks FLAG problems. They never quietly fix them.
 
+Every check returns rows with: date, ticker, check, detail.
+`run_checks` collects them, attaches what you decided about each one (from
+data/reference/flag_resolutions.csv) and writes data/logs/validation_flags.csv.
+Anything without a written resolution shows up as UNRESOLVED, which is your to-do list.
+
+Checks (names match the table in section 9 of the guide):
+  non_positive_price / negative_volume   parse errors, placeholder rows
+  ohlc_inconsistent                      low <= open,close <= high violated
+  duplicate_row                          one row per date and ticker
+  not_a_weekday                          weekend rows (special sessions are real; log them)
+  missing_trading_days                   a stock skips market trading days
+  date_not_a_market_day                  rows on a weekday the whole market did not trade (partial file?)
+  move_beyond_20pct                      unadjusted split/bonus, demerger, bad tick
+  row_count                              total rows near stocks x trading days
+(Agreement with a second source lives in data/second_source.py.)
+"""
 from __future__ import annotations
 
 import pandas as pd

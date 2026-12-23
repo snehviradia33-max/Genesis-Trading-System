@@ -13,6 +13,8 @@ jobs:
           python-version: "3.11"
       - run: pip install -r data/requirements.txt
       - run: python -m pytest -q
+  # Add a C++ job when the exchange exists, e.g.:
+  #   cmake -S exchange -B build && cmake --build build && ctest --test-dir build
 
   cpp-lab:
     runs-on: ubuntu-latest

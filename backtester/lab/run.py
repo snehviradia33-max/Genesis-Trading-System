@@ -1,13 +1,27 @@
+"""Week 1 lab: the smallest possible backtester.
 
+A loop that walks through five days of prices and keeps three numbers:
+cash, shares and equity (= cash + shares x close).
+
+Default rule (Rule A): start 1000 cash, buy 5 shares at the open of day 2,
+sell all 5 at the open of day 5, fee 0.1% of the money traded on every trade.
+
+    python run.py                                  # the practice rule
+    python run.py > actual.txt                     # then compare with expected.txt
+    python run.py --prices my_prices.csv --cash 5000 --buy-day 2 --sell-day 4 --shares 10
+
+Output columns: date trade shares fee cash equity simple% log%
+"""
 import argparse
 import csv
 import math
 import sys
 
-N_DAYS = 5   
+N_DAYS = 5   # the lab is exactly five days
 
 
 def load_prices(path):
+    """Read and VALIDATE the whole file before anything is printed."""
     with open(path, encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     if len(rows) != N_DAYS:
@@ -15,7 +29,7 @@ def load_prices(path):
     dates = [r["date"] for r in rows]
     if len(set(dates)) != len(dates):
         raise ValueError("Dates must all be different (a date appears more than once)")
-    if dates != sorted(dates):   
+    if dates != sorted(dates):       # ISO dates sort correctly as text
         raise ValueError("Dates must be oldest first")
     out = []
     for r in rows:
@@ -44,29 +58,31 @@ def check_rule(cash, buy_day, sell_day, shares_to_trade, fee_rate):
 def run(prices, cash=1000.0, buy_day=2, sell_day=5, shares_to_trade=5, fee_rate=0.001):
     """Return one dict per day. The plan (which days to trade) is fixed before day 1."""
     check_rule(cash, buy_day, sell_day, shares_to_trade, fee_rate)
-    cash, shares = float(cash), 0      
+    cash, shares = float(cash), 0          # set ONCE, before the loop
     previous_close = None
     rows = []
     for day, (date, opening, close) in enumerate(prices, start=1):
-        trade = 0                    
+        trade = 0                          # reset every day
         if day == buy_day:
-            trade = shares_to_trade     
+            trade = shares_to_trade        # positive = buy
         if day == sell_day:
-            trade = -shares      
-        fee = abs(trade) * opening * fee_rate   
+            trade = -shares                # negative = sell everything we hold
+        fee = abs(trade) * opening * fee_rate      # abs() keeps the fee positive on sells
         new_cash = cash - trade * opening - fee
         if new_cash < -1e-9:
-            raise ValueError(f"Not enough cash on {date}: need {trade * opening + fee:.2f}, "f"have {cash:.2f}")
+            raise ValueError(f"Not enough cash on {date}: need {trade * opening + fee:.2f}, "
+                             f"have {cash:.2f}")
         cash = new_cash
         shares += trade
         equity = cash + shares * close
         if previous_close is None:
-            simple = log_ret = None     
+            simple = log_ret = None        # day 1 has no yesterday: NA, not 0
         else:
-            ratio = close / previous_close        
+            ratio = close / previous_close          # work out today's return FIRST ...
             simple, log_ret = 100 * (ratio - 1), 100 * math.log(ratio)
-        previous_close = close             
-        rows.append({"date": date, "trade": trade, "shares": shares, "fee": fee,"cash": cash, "equity": equity, "simple": simple, "log": log_ret})
+        previous_close = close                      # ... THEN save today's close for tomorrow
+        rows.append({"date": date, "trade": trade, "shares": shares, "fee": fee,
+                     "cash": cash, "equity": equity, "simple": simple, "log": log_ret})
     return rows
 
 

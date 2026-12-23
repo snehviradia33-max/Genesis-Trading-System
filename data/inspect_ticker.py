@@ -1,4 +1,8 @@
+"""Show raw vs adjusted prices around every corporate action of one stock.
+Use it for the 'adjust one split by hand' step of your validation.
 
+    python -m data.inspect_ticker TICKER
+"""
 from __future__ import annotations
 
 import sys

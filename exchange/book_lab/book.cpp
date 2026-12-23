@@ -1,4 +1,18 @@
-
+// Week 1, Guide 02: an order book and a matching engine in C++17 (the simple design).
+//
+//   g++ -std=c++17 book.cpp -o demo          (Windows: .\demo.exe)
+//   ./demo                                   reads orders.txt in the current folder
+//   ./demo other_orders.txt                  reads a different file
+//
+// Input  (one event per line, each line arrives after the one above it):
+//   L <id> <B|S> <price> <shares>   limit order: trade at this price or better
+//   M <id> <B|S> 0 <shares>         market order: trade now at any price (the 0 is ignored)
+//   X <id>                          cancel whatever is left of that order
+// Output: REST / FILL / CANCEL / EXPIRE / REJECT lines, then OPEN lines (see book.py).
+//
+// Design: ONE vector of waiting orders in arrival order, plus a set of every ID ever seen.
+// Rules: better price first; at the same price, whoever arrived first; a trade happens at
+// the WAITING order's price. Same behaviour as book.py.
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -11,18 +25,19 @@ using namespace std;
 
 struct Order {
     string id;
-    char side;         
+    char side;          // 'B' or 'S'
     long long price;
-    long long shares;   
+    long long shares;   // shares STILL waiting
 };
 
-struct Row {            
-    char kind;         
+struct Row {            // one parsed input line
+    char kind;          // 'L', 'M' or 'X'
     string id;
     char side = 'B';
     long long price = 0, shares = 0;
 };
 
+// Whole-token number parsing: "12abc" is an error, not 12.
 static bool parse_ll(const string& s, long long& out) {
     try {
         size_t used = 0;
@@ -31,17 +46,18 @@ static bool parse_ll(const string& s, long long& out) {
     } catch (...) { return false; }
 }
 
+// Validate EVERYTHING before running, so a bad row means nothing is printed at all.
 static bool parse_rows(istream& in, vector<Row>& rows, string& err) {
     string line;
     int number = 0;
     while (getline(in, line)) {
         ++number;
-        if (!line.empty() && line.back() == '\r') line.pop_back();   
+        if (!line.empty() && line.back() == '\r') line.pop_back();   // Windows line ends
         istringstream tok(line);
         vector<string> p;
         string t;
         while (tok >> t) p.push_back(t);
-        if (p.empty()) continue;                                     
+        if (p.empty()) continue;                                      // blank line
         Row r;
         bool ok = false;
         if ((p[0] == "L" || p[0] == "M") && p.size() == 5 && (p[2] == "B" || p[2] == "S")) {
@@ -58,10 +74,12 @@ static bool parse_rows(istream& in, vector<Row>& rows, string& err) {
 }
 
 struct Book {
-    vector<Order> waiting;    
-    set<string> seen;      
+    vector<Order> waiting;      // resting orders, oldest first
+    set<string> seen;           // every ID ever used, even if filled or cancelled
     ostringstream out;
 
+    // Best waiting order on the OTHER side. Tie rule: replace the pick only when the new
+    // one is STRICTLY better; we scan oldest first, so on equal prices the oldest wins.
     int best_opposite(char side) const {
         int best = -1;
         for (int i = 0; i < (int)waiting.size(); ++i) {
@@ -79,9 +97,9 @@ struct Book {
         long long remaining = r.shares;
         while (remaining > 0) {
             int b = best_opposite(r.side);
-            if (b < 0) break;                                        
+            if (b < 0) break;                                         // nobody on the other side
             Order& w = waiting[b];
-            if (r.kind == 'L') {                                    
+            if (r.kind == 'L') {                                      // a limit is a boundary
                 if (r.side == 'B' && w.price > r.price) break;
                 if (r.side == 'S' && w.price < r.price) break;
             }
@@ -89,7 +107,7 @@ struct Book {
             out << "FILL " << r.id << " " << w.id << " " << w.price << " " << size << "\n";
             remaining -= size;
             w.shares -= size;
-            if (w.shares == 0) waiting.erase(waiting.begin() + b);   
+            if (w.shares == 0) waiting.erase(waiting.begin() + b);    // keeps the others in order
         }
         if (remaining > 0) {
             if (r.kind == 'L') {
@@ -109,7 +127,7 @@ struct Book {
                 return;
             }
         }
-        out << "REJECT " << id << "\n";    
+        out << "REJECT " << id << "\n";     // unknown, already filled, or already cancelled
     }
 };
 

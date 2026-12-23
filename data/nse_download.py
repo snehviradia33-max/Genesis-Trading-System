@@ -1,4 +1,16 @@
+"""Step 2 of the pipeline: download raw NSE daily bhavcopy files, politely.
 
+Rules this module follows (straight from the Git + Data guide):
+  * One file per trading day goes into data/raw/bhavcopy/ EXACTLY as received.
+    Nothing ever edits those files.
+  * A re-run never fetches what it already has.
+  * One request at a time, with a pause between requests.
+  * Failures are retried, then logged, so you know what you could not get.
+
+Run it:
+    python -m data.nse_download --start 2021-12-01 --end 2026-11-30
+    python -m data.nse_download --start 2024-11-01 --end 2024-11-01 --also 2024-11-01
+"""
 from __future__ import annotations
 
 import argparse
@@ -14,11 +26,14 @@ from data import config
 
 log = logging.getLogger(__name__)
 
-
+# A 404 is only believed to mean "no session that day" when the date is older than this.
+# NSE publishes the day's file in the evening, so today's and yesterday's 404 are NOT final.
 PUBLICATION_LAG_DAYS = 3
-
+# If the first requests of a run are ALL 404, the URL pattern is almost certainly wrong.
+# Stop at once and remember nothing, instead of marking hundreds of real trading days "absent".
 ALL_404_LIMIT = 8
 
+# Explicit month names: strftime("%b") depends on the computer's locale.
 MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN",
           "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
@@ -52,12 +67,12 @@ def make_session() -> requests.Session:
     })
     try:
         s.get(config.HOME_URL, timeout=20)
-    except requests.RequestException as exc: 
+    except requests.RequestException as exc:  # not fatal: the archive may still answer
         log.warning("Could not warm up NSE session: %s", exc)
     return s
 
 
-#  remembering days with no file
+# ------------------------------------------------- remembering days with no file
 def _absent_path():
     return config.LOG_DIR / "no_file_dates.txt"
 
@@ -75,7 +90,7 @@ def _remember_absent(d: date) -> None:
         f.write(d.isoformat() + "\n")
 
 
-#  one download
+# ------------------------------------------------------------- one download
 def _fetch_one(session, d: date, target, max_retries: int, delay: float) -> str:
     """Return 'ok', 'absent' (genuine 404: holiday / no session) or 'failed'."""
     url = bhavcopy_url(d)
@@ -84,15 +99,17 @@ def _fetch_one(session, d: date, target, max_retries: int, delay: float) -> str:
             r = session.get(url, timeout=30)
             if r.status_code == 404:
                 return "absent"
+            # A real file is a zip, which always starts with the bytes "PK".
+            # NSE sometimes answers 200 with an HTML 'access denied' page instead.
             if r.status_code == 200 and r.content[:2] == b"PK":
                 tmp = target.with_suffix(".part")
                 tmp.write_bytes(r.content)
-                os.replace(tmp, target)    
+                os.replace(tmp, target)       # atomic: never leaves a half-written file
                 return "ok"
             log.warning("%s attempt %d: status %s, not a zip", d, attempt, r.status_code)
         except requests.RequestException as exc:
             log.warning("%s attempt %d: %s", d, attempt, exc)
-        time.sleep(delay * (2 ** attempt))  
+        time.sleep(delay * (2 ** attempt))    # back off: 3s, 6s, 12s ...
     return "failed"
 
 
@@ -115,7 +132,7 @@ def download_range(start: date, end: date, delay: float | None = None,
 
     session = session or make_session()
     result = {"ok": 0, "absent": 0, "failed": [], "too_recent": []}
-    pending_absent: list[date] = []    
+    pending_absent: list[date] = []     # written to the log only once we trust them
     for i, d in enumerate(todo, 1):
         target = config.RAW_DIR / f"{d.isoformat()}.zip"
         status = _fetch_one(session, d, target, max_retries, delay)
@@ -131,12 +148,12 @@ def download_range(start: date, end: date, delay: float | None = None,
             if (today - d).days > PUBLICATION_LAG_DAYS:
                 pending_absent.append(d)
             else:
-                result["too_recent"].append(d)   
+                result["too_recent"].append(d)    # not final: will be retried on the next run
         else:
             result["failed"].append(d)
         if i % 25 == 0:
             log.info("progress %d/%d  %s", i, len(todo), result["ok"])
-            if result["ok"] > 0:              
+            if result["ok"] > 0:                  # files are arriving, so 404s are believable
                 for x in pending_absent:
                     _remember_absent(x)
                 pending_absent.clear()
