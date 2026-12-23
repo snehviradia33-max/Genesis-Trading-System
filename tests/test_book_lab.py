@@ -244,10 +244,18 @@ ASKS = ["A:4", "B:3, A:4", "B:3, C:5, A:4", "B:3, C:5, A:4", "C:2, A:4", "A:4", 
 TRADED = [0, 0, 0, 0, 6, 6, 10, 10, 17, 17]
 
 
-def test_blank_worksheet_is_not_marked_correct():
-    problems, filled = check_worksheet.check(BL / "worksheet.csv", BL / "orders.txt")
+def test_blank_worksheet_is_not_marked_correct(tmp_path):
+    blank = tmp_path / "blank.csv"
+    write_sheet(blank, [""] * 10, [""] * 10, [""] * 10)
+
+    problems, filled = check_worksheet.check(blank, BL / "orders.txt")
     assert filled == 0 and problems == []
-    r = subprocess.run([sys.executable, str(BL / "check_worksheet.py")], capture_output=True, text=True)
+
+    r = subprocess.run(
+        [sys.executable, str(BL / "check_worksheet.py"), str(blank)],
+        capture_output=True,
+        text=True,
+    )
     assert r.returncode == 1 and "Nothing filled in" in r.stdout
 
 
