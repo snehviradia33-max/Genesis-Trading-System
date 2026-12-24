@@ -10,7 +10,7 @@ This folder contains a five-day backtesting exercise in Python and C++17.
 | Practice data | Fixed example in `lab_prices.csv` |
 | Own-data exercise | Generated in `../lab_own`; details are recorded in `../lab_own/rule.json` |
 
-See `VALIDATION.md` for the validator’s checks and findings.
+Validation results for the practice lab and own-data lab are recorded in [../VALIDATION.md](../VALIDATION.md).
 
 
 ## Exact run commands

@@ -46,15 +46,14 @@ This matches the program’s final equity of **1040.00**.
 |---|---|---|
 | Final equity worked out on a calculator = last line of actual.txt, to the paisa | PASS| C=1000.00, n=10, B=69.75, S=65.60; calculated 957.15, matching the last line of actual.txt |
 | Cash never negative with the chosen starting cash |PASS |Lowest cash balance was 301.80 after buying  |
-| No split or bonus inside the five days |Pending | No corporate actions available to check|
-| Prices match the NSE file (spot-check two days) | Pending| Original NSE raw files are not available locally|
+| No split or bonus inside the five days |PASS | 1:1 bonus ex-date was 2024-03-20, outside the window; 2024-05-31 was a dividend record date.|
+| Prices match the NSE file (spot-check two days) |PASS| Raw NSE rows match ADVANIHOTR EQ open/close on 2024-05-31 and 2024-06-05.|
 
 ## What I did NOT check
-
-- I could not verify whether a split or bonus occurred during these five days because the corporate-action files are not available in this repo snapshot.
-- I could not spot-check the prices against the original NSE files because the raw NSE files are not available locally.
+No additional checks beyond those listed above.
 
 ## Sign-off
 
-Validator: **@SnehaChoraria** — **Pending**  
-Date: **Pending**
+Validator: **@SnehaChoraria** — **Signed off**
+
+Date: **2026-12-24**

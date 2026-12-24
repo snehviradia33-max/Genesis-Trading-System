@@ -11,7 +11,7 @@ This folder contains a five-day backtest using ADVANIHOTR data. It checks the ba
 | Own-data example | Generated in `../lab_own`; source and run parameters are recorded in `../lab_own/rule.json` |
 | Ticker | `ADVANIHOTR` |
 
-Validation results are recorded in `VALIDATION.md`.
+Validation results for the practice lab and own-data lab are recorded in [../VALIDATION.md](../VALIDATION.md).
 
 For the general practice instructions and test commands, see [`../lab/README.md`](../lab/README.md).
 
