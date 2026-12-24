@@ -21,7 +21,7 @@ This project brings together an NSE price-data pipeline, a backtester, an exchan
 | `data/` | @snehviradia33-max | @SnehaChoraria |
 | `backtester/` | @snehviradia33-max | @SnehaChoraria |
 | `research/` | @SnehaChoraria | @snehviradia33-max |
-| `exchange/` | @SnehaChoraria | @snehviradia33-max |
+| `exchange/` | @snehviradia33-max | @SnehaChoraria |
 | `bots/` | @SnehaChoraria | @snehviradia33-max |
 
 Changes go through pull requests and require approval from the component’s validator. Validation records are collected in [`VALIDATION.md`](VALIDATION.md).

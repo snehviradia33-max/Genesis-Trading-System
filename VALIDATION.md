@@ -44,5 +44,5 @@ Date: **2026-12-24**
 ## Component validation logs
 
 - **Backtester:** [backtester/VALIDATION.md](backtester/VALIDATION.md) — Week 1 practice and own-data checks signed by @SnehaChoraria on 2026-12-24.
-- **Exchange, bots, research:** Add validation records when those components are validated.
-
+- **Exchange:** [exchange/book_lab/VALIDATION.md](exchange/book_lab/VALIDATION.md) — Week 1 Guide 02 checks passed in Python and C++17; signed off by @SnehaChoraria on 2026-12-24.
+- **Bots and research:** Add validation records when those components are validated.

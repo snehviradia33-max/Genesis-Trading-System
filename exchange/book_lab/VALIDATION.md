@@ -1,60 +1,52 @@
-# VALIDATION: order book and matching engine (Week 1, Guide 02)
+# Exchange Validation: Week 1, Guide 02
 
-Written by the VALIDATOR (the teammate who did not write the program).
-For each folder: write down what SHOULD happen BEFORE you run it. Then run, then compare.
+**Program author:** @snehviradia33-max  
+**Validator:** @SnehaChoraria  
+**Languages:** Python 3 and C++17  
+**Date tested:** 2026-12-24
 
-- Program author: **@**
-- Validator: **@**
-- Language tested: **Python / C++**
-- Date: **YYYY-MM-DD**
+## Automated tests
 
-## 1. Predictions, then results
+The full project test suite reported **103 passed, 4 warnings**. The Exchange checks also passed all eight cases in both Python and C++.
 
-`python check_book.py` (or `--cmd "./demo"` for C++) runs all of these. `--md` prints the table.
+| Case | Prediction before rerun | Python | C++17 |
+|---|---|---|---|
+| `main` | Five fills total 17 shares; traded value is 1,707; C’s remaining 2 shares are cancelled. | PASS | PASS |
+| `cancel` | K’s first cancel succeeds; repeated cancel, reused ID, and unknown ID are rejected. | PASS | PASS |
+| `empty` | The market buy expires all 3 shares; nothing rests. | PASS | PASS |
+| `fifo` | The earliest sell, Z, fills first at 100. | PASS | PASS |
+| `levels` | C sells 1 share to A at 100; the remaining 2 rest at 99. | PASS | PASS |
+| `my_test` | S1 rests at 101; market sell S2 expires because there are no buyers. | PASS | PASS |
+| `no_cross` | The 102 buy and 103 sell do not cross; both rest without a fill. | PASS | PASS |
+| `sweep` | The market buy fills 1 share at 100 and 2 at 103, then expires its remaining share. | PASS | PASS |
 
-| Folder | What it catches | PREDICTION (written before running) | Result | If it failed: first different line, the cause, the fix |
-|---|---|---|---|---|
-| main | the guide's ten orders | | | |
-| empty | a market order on an empty book that waits instead of expiring | | | |
-| no_cross | a buyer who trades above their limit | | | |
-| fifo | the wrong order winning a tie at the same price | | | |
-| levels | a seller who trades below their limit | | | |
-| cancel | cancelling the same order twice, or reusing an ID | | | |
-| sweep | filling a whole order at one price when it should walk through several | | | |
-| my_test | the author's own test | | | |
-
-If a test fails: keep the output. Find the FIRST line that differs and draw the book just before it.
-Is the wrong order first? Is the price wrong? Did a filled order stay in the book?
-
-## 2. Things that must be true after every line
-
-Tick each one after checking it (`python book.py --check` verifies the first three while running).
-
-- [ ] Every waiting order has more than 0 shares.
-- [ ] No ID appears twice in the book.
-- [ ] If both sides have orders, the best bid is below the best ask (otherwise they should have traded).
-- [ ] Every fill takes the same number of shares off the buyer and the seller.
-
-## 3. Checks on the ten-order example
+## Ten-order example
 
 | Check | Result | Notes |
 |---|---|---|
-| Five fills: 3 + 3 + 4 + 6 + 1 = 17 shares | | |
-| Money traded: 6 x 101 + 4 x 102 + 7 x 99 = 1,707 | | |
-| Buyers asked for 20: 17 traded + 2 expired + 1 waiting | | |
-| Sellers offered 19: 17 traded + 2 cancelled | | |
-| The author's hand-worked `worksheet.csv` agrees with the program (`python check_worksheet.py`) | | |
-| Asked the author (without code): "what happens to C after line 5?" Did DESIGN.md answer it? | | |
+| Five fills total 17 shares | PASS | `3 + 3 + 4 + 6 + 1 = 17` |
+| Total traded value is 1,707 | PASS | `6 × 101 + 4 × 102 + 7 × 99 = 1,707` |
+| Buyers: 20 asked = 17 traded + 2 expired + 1 waiting | PASS | Totals match |
+| Sellers: 19 offered = 17 traded + 2 cancelled | PASS | Totals match |
+| `worksheet.csv` agrees with the program | PASS | `check_worksheet.py` reported all 10 lines correct |
+| The design explains what happens to C after line 5 | PASS | C has 2 shares left at 101; line 6 cancels them |
 
-## 4. Reading the code
+## Invariants checked
 
-(What did you look for that the tests cannot see? The tie rule, the fill price, what happens to a
-partly filled order, where an ID is recorded as used.)
+- [x] Every waiting order has more than 0 shares.
+- [x] No ID appears twice in the book.
+- [x] If both sides have orders, the best bid is below the best ask.
+- [x] Each fill removes the same number of shares from buyer and seller.
 
-## 5. What I did NOT check
+## Code review notes
 
-(An honest gap is better than a silent one.)
+The Python and C++ implementations follow price-time priority. Fills use the resting order’s price. Partly filled orders keep their place, and an ID cannot be reused after it has been seen.
+
+## What I did not check
+
+TCP/JSON exchange behavior, multi-stock routing, account ownership, and buyer affordability are outside this Week 1 file-based lab.
 
 ## Sign-off
 
-Validator: **@**          Date: **YYYY-MM-DD**
+**Validator:** @SnehaChoraria — **Signed off**  
+**Date:** 2026-12-24
