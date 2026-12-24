@@ -1,55 +1,10 @@
 date,ticker,check,detail,resolution
-2025-07-01,APCL,missing_trading_days,66 missing market day(s) from 2025-07-01 to 2025-10-03,UNRESOLVED
-2024-08-27,ASAHISONG,missing_trading_days,66 missing market day(s) from 2024-08-27 to 2024-11-29,UNRESOLVED
-2025-05-15,ASAHISONG,missing_trading_days,66 missing market day(s) from 2025-05-15 to 2025-08-14,UNRESOLVED
-2026-07-31,ASAHISONG,missing_trading_days,64 missing market day(s) from 2026-07-31 to 2026-11-02,UNRESOLVED
-2023-11-07,BBOX,missing_trading_days,56 missing market day(s) from 2023-11-07 to 2024-01-30,UNRESOLVED
-2024-07-16,BBOX,missing_trading_days,57 missing market day(s) from 2024-07-16 to 2024-10-07,UNRESOLVED
-2025-06-17,BBOX,missing_trading_days,58 missing market day(s) from 2025-06-17 to 2025-09-08,UNRESOLVED
-2024-12-31,BORORENEW,missing_trading_days,58 missing market day(s) from 2024-12-31 to 2025-03-24,UNRESOLVED
-2023-08-31,CENTUM,missing_trading_days,62 missing market day(s) from 2023-08-31 to 2023-12-01,UNRESOLVED
-2023-12-13,CUPID,missing_trading_days,214 missing market day(s) from 2023-12-13 to 2024-10-25,UNRESOLVED
-2024-01-31,DREDGECORP,missing_trading_days,54 missing market day(s) from 2024-01-31 to 2024-04-22,UNRESOLVED
-2024-07-16,DREDGECORP,missing_trading_days,57 missing market day(s) from 2024-07-16 to 2024-10-07,UNRESOLVED
-2026-07-27,EMAMIPAP,missing_trading_days,62 missing market day(s) from 2026-07-27 to 2026-10-23,UNRESOLVED
-2025-03-06,HERANBA,missing_trading_days,76 missing market day(s) from 2025-03-06 to 2025-06-27,UNRESOLVED
-2024-09-24,NECLIFE,missing_trading_days,95 missing market day(s) from 2024-09-24 to 2025-02-07,UNRESOLVED
-2025-07-14,NECLIFE,missing_trading_days,80 missing market day(s) from 2025-07-14 to 2025-11-07,UNRESOLVED
-2025-12-11,NECLIFE,missing_trading_days,50 missing market day(s) from 2025-12-11 to 2026-02-23,UNRESOLVED
-2026-05-12,NECLIFE,missing_trading_days,67 missing market day(s) from 2026-05-12 to 2026-08-14,UNRESOLVED
-2024-08-14,SARLAPOLY,missing_trading_days,65 missing market day(s) from 2024-08-14 to 2024-11-14,UNRESOLVED
-2024-12-31,SARLAPOLY,missing_trading_days,58 missing market day(s) from 2024-12-31 to 2025-03-24,UNRESOLVED
-2025-05-26,SARLAPOLY,missing_trading_days,64 missing market day(s) from 2025-05-26 to 2025-08-22,UNRESOLVED
-2022-02-21,THEMISMED,missing_trading_days,9 missing market day(s) from 2022-02-21 to 2022-03-04,UNRESOLVED
-2022-12-02,VIVIMEDLAB,missing_trading_days,756 missing market day(s) from 2022-12-02 to 2025-12-24,UNRESOLVED
-2023-06-23,WEIZMANIND,missing_trading_days,63 missing market day(s) from 2023-06-23 to 2023-09-22,UNRESOLVED
-2023-11-17,WEIZMANIND,missing_trading_days,49 missing market day(s) from 2023-11-17 to 2024-01-30,UNRESOLVED
-2024-07-01,WEIZMANIND,missing_trading_days,63 missing market day(s) from 2024-07-01 to 2024-09-27,UNRESOLVED
-2023-07-03,WINDMACHIN,missing_trading_days,91 missing market day(s) from 2023-07-03 to 2023-11-10,UNRESOLVED
-2024-03-20,ADVANIHOTR,move_beyond_20pct,-53.2%; no corporate action recorded on this date,UNRESOLVED
-2024-12-02,ASAHISONG,move_beyond_20pct,-22.5%; no corporate action recorded on this date,UNRESOLVED
-2025-08-18,ASAHISONG,move_beyond_20pct,-34.1%; no corporate action recorded on this date,UNRESOLVED
-2023-03-29,ASTEC,move_beyond_20pct,+20.0%; no corporate action recorded on this date,UNRESOLVED
-2022-05-13,BBOX,move_beyond_20pct,-76.0%; no corporate action recorded on this date,UNRESOLVED
-2024-10-28,CUPID,move_beyond_20pct,-92.1%; no corporate action recorded on this date,UNRESOLVED
-2026-03-09,CUPID,move_beyond_20pct,-77.2%; no corporate action recorded on this date,UNRESOLVED
-2024-10-08,DREDGECORP,move_beyond_20pct,-20.7%; no corporate action recorded on this date,UNRESOLVED
-2025-06-30,HERANBA,move_beyond_20pct,+45.5%; no corporate action recorded on this date,UNRESOLVED
-2025-07-08,NECLIFE,move_beyond_20pct,-20.0%; no corporate action recorded on this date,UNRESOLVED
-2025-11-10,NECLIFE,move_beyond_20pct,-25.1%; no corporate action recorded on this date,UNRESOLVED
-2026-02-24,NECLIFE,move_beyond_20pct,-41.6%; no corporate action recorded on this date,UNRESOLVED
-2024-01-18,OFSS,move_beyond_20pct,+28.7%; no corporate action recorded on this date,UNRESOLVED
-2025-03-25,SARLAPOLY,move_beyond_20pct,-28.7%; no corporate action recorded on this date,UNRESOLVED
-2022-10-12,SBCL,move_beyond_20pct,-30.3%; no corporate action recorded on this date,UNRESOLVED
-2023-10-10,THEMISMED,move_beyond_20pct,-90.2%; no corporate action recorded on this date,UNRESOLVED
-2023-02-13,TVTODAY,move_beyond_20pct,-25.0%; no corporate action recorded on this date,UNRESOLVED
-2022-06-06,VBL,move_beyond_20pct,-33.4%; no corporate action recorded on this date,UNRESOLVED
-2023-06-15,VBL,move_beyond_20pct,-48.8%; no corporate action recorded on this date,UNRESOLVED
-2024-09-12,VBL,move_beyond_20pct,-58.9%; no corporate action recorded on this date,UNRESOLVED
-2026-04-30,VEDL,move_beyond_20pct,-64.9%; no corporate action recorded on this date,UNRESOLVED
-2025-12-26,VIVIMEDLAB,move_beyond_20pct,+110.1%; no corporate action recorded on this date,UNRESOLVED
-2024-01-31,WEIZMANIND,move_beyond_20pct,-22.1%; no corporate action recorded on this date,UNRESOLVED
-2024-05-21,WHEELS,move_beyond_20pct,+20.4%; no corporate action recorded on this date,UNRESOLVED
-2023-11-13,WINDMACHIN,move_beyond_20pct,+44.7%; no corporate action recorded on this date,UNRESOLVED
-2024-12-03,WIPRO,move_beyond_20pct,-50.1%; no corporate action recorded on this date,UNRESOLVED
-,ALL,row_count,69697 rows vs ~73980 expected (stocks x trading days) = 94.2%; late listings and delistings explain part of any shortfall,UNRESOLVED
+2022-12-02,VIVIMEDLAB,missing_trading_days,751 missing market day(s) from 2022-12-02 to 2025-12-17,Trading suspended from 2023-01-19; trading resumed 2025-12-18 per NSE
+2023-03-29,ASTEC,move_beyond_20pct,+20.0%; no corporate action recorded on this date,Market rebound from 52-week low; no split or bonus found; move kept unadjusted
+2025-07-08,NECLIFE,move_beyond_20pct,-20.0%; no corporate action recorded on this date,Business sale announcement; market move kept unadjusted; no split or bonus
+2024-01-18,OFSS,move_beyond_20pct,+28.7%; no corporate action recorded on this date,Strong quarterly results; market move kept unadjusted; no split or bonus
+2023-02-13,TVTODAY,move_beyond_20pct,-25.0%; no corporate action recorded on this date,Special interim dividend price effect; retained because dividends are not adjusted
+2026-04-30,VEDL,move_beyond_20pct,-64.9%; no corporate action recorded on this date,Demerger effective 2026-04-30; price discontinuity retained because demergers are not adjusted
+2025-12-18,VIVIMEDLAB,move_beyond_20pct,+171.4%; no corporate action recorded on this date,Trading resumed after suspension on 2025-12-18; initial price discovery kept unadjusted
+2024-05-21,WHEELS,move_beyond_20pct,+20.4%; no corporate action recorded on this date,Strong Q4 results; market move kept unadjusted; no split or bonus
+2023-11-13,WINDMACHIN,move_beyond_20pct,+24.3%; no corporate action recorded on this date,Move spans omitted NSE Muhurat session on 2023-11-12; no split or bonus; price kept unadjusted

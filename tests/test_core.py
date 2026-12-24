@@ -75,9 +75,8 @@ def test_parse_both_formats(tmp_path):
     make_zip(tmp_path / "2024-07-08.zip", d2, [row("AAA", 11), row("BBB", 21, series="BE")], "udiff")
     out = parse_all(tmp_path, cache=False)
     assert list(out.columns)[:7] == ["date", "ticker", "open", "high", "low", "close", "volume"]
-    assert out["ticker"].tolist() == ["AAA", "AAA"]               # BE series dropped
-    assert out["date"].dt.date.tolist() == [d1, d2]
-
+    assert out["ticker"].tolist() == ["AAA", "AAA", "BBB", "BBB"]  # BE series kept
+    assert out["date"].dt.date.tolist() == [d1, d2, d1, d2]
 
 def test_filename_date_mismatch_is_loud(tmp_path):
     make_zip(tmp_path / "2024-07-06.zip", date(2024, 7, 5), [row("AAA", 10)])

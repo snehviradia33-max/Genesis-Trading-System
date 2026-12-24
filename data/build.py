@@ -45,8 +45,13 @@ def run(**universe_kwargs) -> pd.DataFrame:
     market_days = market_trading_days(parsed)
     log.info("%d market trading days found in raw files", len(market_days))
 
-    universe = select_universe(parsed, **universe_kwargs)
-    universe.to_csv(config.REF_DIR / "universe.csv", index=False)
+    universe_path = config.REF_DIR / "universe.csv"
+
+    if universe_kwargs or not universe_path.exists():
+        universe = select_universe(parsed, **universe_kwargs)
+        universe.to_csv(universe_path, index=False)
+    else:
+        universe = pd.read_csv(universe_path, dtype={"ticker": str})
     log.info("universe: %d stocks", len(universe))
 
     prices = parsed[parsed["ticker"].isin(universe["ticker"])][CANON]

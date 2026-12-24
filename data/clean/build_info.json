@@ -1,12 +1,12 @@
 {
-  "built_at_utc": "2026-12-18T12:14:29+00:00",
-  "rows": 69697,
+  "built_at_utc": "2026-12-23T10:15:41+00:00",
+  "rows": 71609,
   "stocks": 60,
   "first_date": "2021-12-01",
   "last_date": "2026-11-30",
   "market_trading_days": 1233,
-  "corporate_actions_applied": 0,
-  "flags_total": 54,
-  "flags_unresolved": 54,
+  "corporate_actions_applied": 10,
+  "flags_total": 9,
+  "flags_unresolved": 0,
   "note": "Adjusted prices are rescaled by every new split, so record this date."
 }

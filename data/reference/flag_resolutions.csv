@@ -1,2 +1,11 @@
 # ticker,date(YYYY-MM-DD or blank),check,resolution  (what you decided about each flag)
 ticker,date,check,resolution
+VIVIMEDLAB,2022-12-02,missing_trading_days,Trading suspended from 2023-01-19; trading resumed 2025-12-18 per NSE
+ASTEC,2023-03-29,move_beyond_20pct,Market rebound from 52-week low; no split or bonus found; move kept unadjusted
+NECLIFE,2025-07-08,move_beyond_20pct,Business sale announcement; market move kept unadjusted; no split or bonus
+OFSS,2024-01-18,move_beyond_20pct,Strong quarterly results; market move kept unadjusted; no split or bonus
+TVTODAY,2023-02-13,move_beyond_20pct,Special interim dividend price effect; retained because dividends are not adjusted
+VEDL,2026-04-30,move_beyond_20pct,Demerger effective 2026-04-30; price discontinuity retained because demergers are not adjusted
+VIVIMEDLAB,2025-12-18,move_beyond_20pct,Trading resumed after suspension on 2025-12-18; initial price discovery kept unadjusted
+WHEELS,2024-05-21,move_beyond_20pct,Strong Q4 results; market move kept unadjusted; no split or bonus
+WINDMACHIN,2023-11-13,move_beyond_20pct,Move spans omitted NSE Muhurat session on 2023-11-12; no split or bonus; price kept unadjusted
