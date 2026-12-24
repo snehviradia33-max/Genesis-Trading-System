@@ -28,7 +28,7 @@ def test_full_build(tmp_path, monkeypatch):
                 price *= 5               # raw price is 5x higher before the split
                 volume //= 5
             rows.append(row(t, price, volume))
-        rows.append(row("JUNKBE", 5, 10, series="BE"))          # must be ignored
+        rows.append(row("JUNKXX", 5, 10, series="XX"))  # unsupported series must be ignored
         fmt = "udiff" if d.date() >= date(2024, 7, 8) else "legacy"
         make_zip(config.RAW_DIR / f"{d.date().isoformat()}.zip", d.date(), rows, fmt)
 
@@ -42,7 +42,7 @@ def test_full_build(tmp_path, monkeypatch):
     clean = build.run(n_per_bucket=4, min_avg_value=0, min_rows_for_day=5)
 
     assert clean["ticker"].nunique() == 12                     # 3 buckets x 4 = everyone
-    assert "JUNKBE" not in set(clean["ticker"])
+    assert "JUNKXX" not in set(clean["ticker"])
     assert clean["date"].dt.date.nunique() == 30
 
     # the split: raw price jumps down 5x, adjusted series is smooth, factor recorded
