@@ -21,25 +21,25 @@ At the previous validation checkpoint, 54 flags were unresolved. After the parse
 
 The current build has 9 validation flags, all with recorded resolutions. The second-source comparison found 18 matching rows, 2 dates with no Yahoo Finance bar, and no mismatches.
 
-The CUPID and THEMISMED split checks passed. BBOX’s 5-for-1 split is confirmed by [NSE](https://archives.nseindia.com/content/circulars/CML52107.pdf). The residual adjusted ex-date move of +19.95% was reviewed and left unchanged; no additional corporate action was added.
+The CUPID and THEMISMED split checks passed. BBOX’s 5-for-1 split is confirmed by [NSE](https://archives.nseindia.com/content/circulars/CML52107.pdf). The residual adjusted ex-date move was +19.95% and was reviewed and left unchanged; no additional corporate action was added.
 
 See [corporate action source records](data/reference/corporate_action_sources.md).
 
-**Status: Pending validator review and sign-off.** See the [validation summary](data/logs/validation_summary.md), [diagnosis](data/logs/diagnosis.md), and [second-source report](data/logs/second_source_report.csv).
+**Status: Signed off by @SnehaChoraria on 2026-12-24.** See the [validation summary](data/logs/validation_summary.md), [diagnosis](data/logs/diagnosis.md), and [second-source report](data/logs/second_source_report.csv).
 
 | Check done by validator | Result | Notes |
 |---|---|---|
-| Rebuild from a clean clone using `data/README.md` | Pending | Run after the changes are committed; record the command, date, and commit |
-| Verify one split or bonus adjustment by hand | Reviewed | CUPID and THEMISMED passed. NSE confirms BBOX factor 5; its adjusted ex-date move is +19.95% was reviewed and left unchanged. |
+| Rebuild from a clean clone using `data/README.md` | Complete | Fresh clone of `main` at `4570518`; on 2026-12-23 ran `python -m data.nse_download --start 2021-12-01 --end 2026-11-30`, `python -m data.build`, and `python -m data.second_source`. Result: 71,609 rows, 60 stocks, 1,233 trading days. |
+| Verify one split or bonus adjustment by hand | Reviewed | CUPID and THEMISMED passed. NSE confirms BBOX factor 5; the adjusted ex-date move was +19.95% and was reviewed and left unchanged. |
 | Review 20 rows against the second source | Reviewed | 18 matched, 2 had no Yahoo Finance bar, and 0 mismatched |
 | Resolve all data flags | Complete | 9 current flags; 0 unresolved; individual reasons are in `data/reference/flag_resolutions.csv` |
 | Confirm corporate actions in `manual_actions.csv` | Reviewed | 10 applied; these records were checked against the linked exchange/company filings |
 | Confirm the `prices.csv` schema | Confirmed | Columns are `date,ticker,open,high,low,close,volume` |
 ### Sign-off
 
-**Validator:** @SnehaChoraria  
-**Date:** Pending  
-**Commit reviewed:** Pending
+Validator: **@SnehaChoraria** — **Signed off**
+Date: **2026-12-24**
+
 
 ## Component validation logs
 
