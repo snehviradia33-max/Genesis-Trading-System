@@ -1,0 +1,24 @@
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r data/requirements.txt
+      - run: python -m pytest -q
+  # Add a C++ job when the exchange exists, e.g.:
+  #   cmake -S exchange -B build && cmake --build build && ctest --test-dir build
+
+  cpp-lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++17 -Wall -Wextra -Werror backtester/lab/run.cpp -o demo
+      - run: cd backtester/lab && ../../demo > /tmp/actual.txt && diff /tmp/actual.txt expected.txt

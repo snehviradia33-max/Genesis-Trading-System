@@ -1,58 +1,69 @@
-# Week 1 lab — the smallest backtester
+# Backtesting lab — five-day example
 
-Fill in the **bold** parts. Nothing below counts until a validator who did not write the
-program has signed `VALIDATION.md`.
+This folder contains a five-day backtesting exercise in Python and C++17.
 
 | | |
 |---|---|
-| Program written by | **name / GitHub handle** |
-| Validated by | **name / GitHub handle** |
-| Language(s) | Python (`run.py`) and C++ (`run.cpp`) |
-| Data source | **where the five own days came from: NSE bhavcopy, file name, download date, ticker** |
+| Program author | @snehviradia33-max |
+| Validator | @SnehaChoraria |
+| Languages | Python 3 (`run.py`) and C++17 (`run.cpp`) |
+| Practice data | Fixed example in `lab_prices.csv` |
+| Own-data exercise | Generated in `../lab_own`; details are recorded in `../lab_own/rule.json` |
+
+Validation results for the practice lab and own-data lab are recorded in [../VALIDATION.md](../VALIDATION.md).
+
 
 ## Exact run commands
 
-Practice file (checks the arithmetic against `expected.txt`):
+Run these commands from this folder.
 
-```
-python run.py > actual.txt
-# macOS / Linux:  diff actual.txt expected.txt
-# Windows:        Compare-Object (Get-Content actual.txt) (Get-Content expected.txt)
+Python practice file:
+
+```bash
+python3 run.py > actual.txt
+diff -u expected.txt actual.txt
 ```
 
-C++ (same output):
+Windows PowerShell:
 
+```powershell
+py -3 run.py > actual.txt
+Compare-Object (Get-Content expected.txt) (Get-Content actual.txt)
 ```
+
+C++17 practice file:
+
+```bash
 g++ -std=c++17 run.cpp -o demo
-./demo > actual.txt          # Windows: .\demo.exe > actual.txt
+./demo > actual.txt
+diff -u expected.txt actual.txt
 ```
 
-My own five days (**fill in the exact command, also saved in rule.json**):
+Windows PowerShell, if a C++17 compiler is installed:
 
+```powershell
+g++ -std=c++17 run.cpp -o demo.exe
+.\demo.exe > actual.txt
+Compare-Object (Get-Content expected.txt) (Get-Content actual.txt)
 ```
-python run.py --prices lab_prices.csv --cash **C** --buy-day **2** --sell-day **4** --shares **N** > actual.txt
-```
+## Own five days
+
+The current own-data run is in `../lab_own`. Its ticker, dates, run command, and results are documented in [`../lab_own/README.md`](../lab_own/README.md).
+
 
 ## What is in this folder
 
-| File | What it is |
+| File | Purpose |
 |---|---|
-| `lab_prices.csv`, `expected.txt` | the five practice days and the output the program must print |
-| `run.py`, `run.cpp` | the program, in two languages |
-| `break_tests.py` | the validator's tests A–E (plus extras); `python break_tests.py` |
-| `backtest101.py` | companion for the Backtesting 101 reading: rules, targets, drawdown |
-| `make_own_lab.py`, `own_report.py` | build the own-data folder and compute the checks |
-| `VALIDATION.md` | the validator's log, signed |
+| `lab_prices.csv`, `expected.txt` | Five practice days and their expected output |
+| `run.py`, `run.cpp` | Python and C++17 backtester implementations |
+| `break_tests.py` | Validator checks A–I and additional cases |
+| `backtest101.py` | Companion exercise for the Backtesting 101 reading |
+| `make_own_lab.py`, `own_report.py` | Generate an own-data exercise and summarize its results |
 
-## Three lines on my own five days (dates and numbers)
 
-Paste the output of `python ../lab/own_report.py --dir .` here:
+For the current own-data dataset, its run command, parameters, and results, see [`../lab_own/README.md`](../lab_own/README.md).
 
-1. Biggest stock move: **…**
-2. Biggest account change, and why: **…**
-3. Total fees: **…**
+## Limits
 
-## Limits (be honest)
-
-Five days check the arithmetic. They say nothing about whether a strategy makes money.
-Assumptions: every order fills fully at the open; fee 0.1% per side; no slippage; spare cash earns nothing.
+The five-day exercise checks arithmetic and basic trade handling. It does not show whether a strategy is profitable. The model assumes each order fills fully at the open, charges a 0.1% fee per side, has no slippage, and earns no interest on spare cash.
