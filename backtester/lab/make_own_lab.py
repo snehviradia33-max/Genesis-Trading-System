@@ -13,7 +13,7 @@ What it does:
      oldest first). It uses the RAW prices (what really traded), not the adjusted ones.
   4. Chooses your rule (buy day, sell day, shares) and a starting cash that comfortably
      pays for the buy plus the fee, and writes rule.json.
-  5. Copies run.py, run.cpp and the VALIDATION template into the new folder,
+  5. Copies run.py, run.cpp into the new folder,
      and runs run.py once to save actual.txt.
 
 The practice folder (backtester/lab) is left exactly as it is, as the guide asks.
@@ -116,7 +116,7 @@ def main():
             "source": "RAW prices from data/clean/prices_clean.parquet (raw_open, raw_close)"}
     (a.out / "rule.json").write_text(json.dumps(rule, indent=2))
 
-    for name in ("run.py", "run.cpp", "VALIDATION.md"):
+    for name in ("run.py", "run.cpp"):
         shutil.copy(HERE / name, a.out / name)
     cmd = (f"python run.py --prices lab_prices.csv --cash {cash} --buy-day {a.buy_day} "
            f"--sell-day {a.sell_day} --shares {a.shares}")

@@ -41,12 +41,8 @@ See [corporate action source records](data/reference/corporate_action_sources.md
 **Date:** Pending  
 **Commit reviewed:** Pending
 
-## later entries
-for backtester/, exchange/, bots/, research/.
+## Component validation logs
 
-## backtester/lab: Week 1 lab
-The detailed log (tests A-E on the practice file, own five days, sign-off) lives in
-`backtester/lab/VALIDATION.md` and `backtester/lab_own/VALIDATION.md`.
-- Builder: @snehviradia33-max
-- Validator: @SnehaChoraria
-- Signed: No — reviewed 2026-12-22; two changes pending
+- **Backtester:** [backtester/VALIDATION.md](backtester/VALIDATION.md) — Week 1 practice and own-data checks signed by @SnehaChoraria on 2026-12-24.
+- **Exchange, bots, research:** Add validation records when those components are validated.
+
