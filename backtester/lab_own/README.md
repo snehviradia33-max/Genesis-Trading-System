@@ -33,7 +33,7 @@ The selected ticker, dates, and rule settings are recorded in `lab_own/rule.json
 | `rule.json` | Ticker, dates, starting cash, trade settings, and source |
 | `run.py`, `run.cpp` | Python and C++17 backtest programs |
 | `actual.txt` | Output from the latest run |
-| `VALIDATION.md` | Validation record for this own-data run |
+
 
 
 ## Three lines on my own five days (dates and numbers)

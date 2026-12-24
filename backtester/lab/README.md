@@ -60,7 +60,7 @@ The current own-data run is in `../lab_own`. Its ticker, dates, run command, and
 | `break_tests.py` | Validator checks A–I and additional cases |
 | `backtest101.py` | Companion exercise for the Backtesting 101 reading |
 | `make_own_lab.py`, `own_report.py` | Generate an own-data exercise and summarize its results |
-| `VALIDATION.md` | Validator’s record of the backtester checks |
+
 
 For the current own-data dataset, its run command, parameters, and results, see [`../lab_own/README.md`](../lab_own/README.md).
 
