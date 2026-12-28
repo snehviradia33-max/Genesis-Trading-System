@@ -34,3 +34,9 @@ demo
 demo.exe
 backtester/**/demo
 backtester/**/demo_test_build
+
+
+data/clean/prices*.csv
+data/clean/prices*.parquet
+backtester/lab/lab_prices.csv
+backtester/lab_own/lab_prices.csv
