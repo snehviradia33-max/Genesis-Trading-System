@@ -56,7 +56,7 @@ No additional checks beyond those listed above.
 
 **Validator:** @snehviradia33  
 **Date:** 2026-12-30  
-**Commit:** Not available in supplied archive  
+**Commit:** Added Portfolio backtesting feature .
 **Language and version:** Python 3.13.5  
 **Run command:** `python verify.py python engine.py`
 
