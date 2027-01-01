@@ -42,129 +42,55 @@ Date: **2026-12-24**
 
 # Validation log No.2
 
-**Validator:** @snehviradia33  
-**Date:** 2026-12-30  
-**Commit:** Adding Portfolio Backtester 
-**Language and version:** Python 3.13.5  
-**Run command:** `python verify.py python engine.py`
+## Portfolio Backtesting Lab
 
-## Scope of validation
+| | |
+|---|---|
+| **Builder / validator** | @SnehaChoraria / @snehviradia33 |
+| **Date validated** | 2026-12-30 |
+| **Component** | Multi-stock Portfolio Backtesting Lab |
+| **Location** | `backtester/portfolio_lab/` |
+| **Validation scope** | Independent functional and output validation |
+| **Validation environment** | Python 3.13.5 |
 
-Independent validation of the Portfolio Backtesting Lab, including the multi-stock backtesting engine, portfolio allocation, execution logic, transaction costs, cash management, input validation, deterministic output and look-ahead bias protection.
+### Current validation findings
 
-The validation covered the supplied test cases, expected outputs, strategy scenarios and the manually prepared worksheet.
+The newly added Portfolio Backtesting Lab was independently validated against its supplied test cases, expected outputs and manual worksheet.
 
-The validation was performed against the supplied project files without modifying the engine or expected test outputs.
+The portfolio engine successfully passed all 11 supplied verification scenarios and the additional look-ahead bias check. The base scenario also matched its expected output exactly.
 
-## Tests and validation findings
+The validation covered the overall correctness of portfolio execution, allocation handling, transaction-cost accounting, cash management, deterministic behaviour and historical-data usage.
 
-| Case | My prediction | What the engine printed | Pass/Fail |
-|---|---|---|---|
-| Six days by hand (`worksheet.csv`) | Final equity 1063.93 | Final equity 1063.9300, matching the worksheet | PASS |
-| `tests/base` | Match the expected daily fills, cash and equity | Output matched `expected.txt` | PASS |
-| `tests/hold` | Maintain the intended buy-and-hold allocation | Output matched `expected.txt` | PASS |
-| `tests/cross` | Execute crossover allocation decisions without using future prices | Output matched `expected.txt` | PASS |
-| `tests/free` | Zero transaction fees should not introduce additional fee deductions | Output matched `expected.txt` | PASS |
-| `tests/stress` | Slippage should affect execution prices and final equity | Output matched `expected.txt` | PASS |
-| `tests/shuffle` | Changing input row order should not change deterministic output | Output matched `expected.txt` | PASS |
-| `tests/cap` | Purchases should respect the available cash limit, including fees | Output matched `expected.txt` | PASS |
-| `tests/future` | Future-dated decisions should not be used for earlier execution | Output matched `expected.txt` | PASS |
-| `tests/duplicate` | Duplicate price rows should stop execution with an error | Engine returned a non-zero exit code | PASS |
-| `tests/missing` | Missing price rows should stop execution with an error | Engine returned a non-zero exit code | PASS |
-| `tests/overweight` | Allocations exceeding 100% should stop execution with an error | Engine returned a non-zero exit code | PASS |
-| Changed close, unchanged past (`verify.py`) | Changing a later closing price should not change earlier signals or fills | Earlier output remained unchanged; later strategy signals changed as expected | PASS |
+No code modifications were required during this validation.
 
-**Overall portfolio verification: All 12 checks passed.**
+The repository-wide pytest suite did not finish within the available execution time and is therefore not included as a successful validation result.
 
-The verification consisted of 11 individual scenario checks and one additional look-ahead bias check.
+**Status: Signed off by @snehviradia33 on 2026-12-30.**
 
-## Hand verification – worksheet.csv
-
-The manually prepared worksheet was reviewed against the portfolio engine's expected accounting behaviour.
-
-The worksheet records six daily portfolio states.
-
-| Date | Worksheet equity |
-|---|---:|
-| 2026-01-05 | 1000.000 |
-| 2026-01-06 | 1025.298 |
-| 2026-01-07 | 1052.566 |
-| 2026-01-08 | 1088.566 |
-| 2026-01-09 | 1063.930 |
-| 2026-01-12 | 1063.930 |
-
-The final equity recorded in the worksheet is ₹1063.930.
-
-The engine's base scenario also produces:
-
-```text
-DAY 2026-01-12 1063.9300 1063.9300
-```
-
-The final equity therefore matches the manually prepared worksheet.
-
-The base scenario's complete output was also compared against `expected/base.txt` using `diff -u`. No differences were reported.
-
-**Result: PASS**
-
-## Portfolio scenario verification
-
-The four main portfolio scenarios were executed and their final equity values were checked against the documented expected results.
-
-| Scenario | Expected equity | Actual equity | Result |
-|---|---:|---:|---|
-| Base | 1063.9300 | 1063.9300 | PASS |
-| Buy and hold | 1007.2000 | 1007.2000 | PASS |
-| Moving-average crossover | 930.8490 | 930.8490 | PASS |
-| Stress | 1059.7901 | 1059.7901 | PASS |
-
-The stress scenario uses a 0.2% slippage rate in addition to the 0.1% transaction fee.
-
-All four scenarios produced the documented final equity values.
-
-## Functional checks
-
-| Check | Result | Notes |
+| Check done by validator | Result | Notes |
 |---|---|---|
-| Shared cash balance | PASS | Portfolio accounting uses a common cash balance across stocks. |
-| Whole-share execution | PASS | Target quantities are rounded down to whole shares. |
-| Sell-before-buy execution | PASS | Sell orders are processed before buy orders. |
-| Alphabetical execution | PASS | Tickers are processed in sorted alphabetical order. |
-| Transaction fees | PASS | Fees are included in trade accounting. |
-| Slippage | PASS | Execution prices account for the configured slippage. |
-| Cash constraint | PASS | Buy quantities are restricted by available cash, including fees. |
-| Daily equity calculation | PASS | Equity is calculated using closing prices. |
-| Duplicate price detection | PASS | Duplicate date/ticker rows are rejected. |
-| Missing price detection | PASS | Incomplete daily price grids are rejected. |
-| Allocation validation | PASS | Negative and overweight allocations are rejected. |
-| Deterministic execution | PASS | Shuffled input test produced the expected output. |
-| Look-ahead protection | PASS | Changing a later close did not modify earlier decisions or fills. |
-| Final-day execution rule | PASS | The final day's newly calculated decisions are not executed. |
+| Portfolio engine functional verification | Complete | All 11 supplied scenario checks passed. |
+| Independent output verification | Complete | Base scenario matched the supplied expected output exactly. |
+| Portfolio accounting and execution | Reviewed | Allocation, execution ordering, transaction costs and cash constraints passed the supplied checks. |
+| Historical-data correctness | Reviewed | Look-ahead bias verification passed. |
+| Deterministic behaviour | Complete | Shuffled-input verification passed. |
+| Validation documentation | Complete | Detailed findings recorded in `backtester/portfolio_lab/VALIDATION.md`. |
+| Repository-wide test suite | Not completed | Execution exceeded the available 200-second timeout. |
 
-## Problems found, the fix commit, and the rerun
+### Sign-off
 
-No failures were observed in the portfolio verification cases executed during this validation.
+Validator: **@snehviradia33** — **Signed off**
 
-No engine modifications or fix commits were made by the validator.
+Date: **2026-12-30**
 
-The supplied engine passed all 11 scenario tests and the additional look-ahead bias check.
 
-## Overall validation result
+## Component validation logs
 
-**Portfolio Backtesting Lab: PASSED**
-
-All supplied Python portfolio verification scenarios passed.
-
-The engine matched the expected base output, reproduced the four documented scenario results and passed the look-ahead bias check.
-
-No code changes were necessary during this validation.
-
-## Sign-off
-
-**Validator:** @snehviradia33-max — **Signed off**
-
-**Date:** 2026-12-30
-
+- **Data pipeline:** See the validation records and supporting reports in `data/`.
+- **Backtester:** [backtester/VALIDATION.md](backtester/VALIDATION.md) — Week 1 practice and own-data validation.
+- **Portfolio Backtesting Lab:** [backtester/portfolio_lab/VALIDATION.md](backtester/portfolio_lab/VALIDATION.md) — Detailed independent validation of the newly added multi-stock portfolio backtester, signed off by @snehviradia33 on 2026-12-30.
+- **Exchange:** [exchange/book_lab/VALIDATION.md](exchange/book_lab/VALIDATION.md) — Week 1 Guide 02 validation.
+- **Bots and research:** Add validation records when those components are validated.
 
 - **Backtester:** [backtester/VALIDATION.md](backtester/VALIDATION.md) — Week 1 practice and own-data checks signed by @SnehaChoraria on 2026-12-24.
 - **Exchange:** [exchange/book_lab/VALIDATION.md](exchange/book_lab/VALIDATION.md) — Week 1 Guide 02 checks passed in Python and C++17; signed off by @SnehaChoraria on 2026-12-24.
