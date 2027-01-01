@@ -52,11 +52,7 @@ This matches the program’s final equity of **1040.00**.
 ## What I did NOT check
 No additional checks beyond those listed above.
 
-## Sign-off
-
-## Backtester Validation Log 2
-
-# Validation log
+# Validation log 2
 
 **Validator:** @snehviradia33  
 **Date:** 2026-12-30  
