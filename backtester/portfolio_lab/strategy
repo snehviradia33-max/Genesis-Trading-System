@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Contract 1 example: reads prices.csv, writes weights.csv.
+--mode hold   buy 40% A and 40% B on the first day, never trade again
+--mode cross  hold a stock (40%) only while its 2-day average close is above its 3-day average
+Assumes every stock has a price on every day."""
+import argparse, csv, math
+parser=argparse.ArgumentParser()
+parser.add_argument('--data', required=True)
+parser.add_argument('--out', required=True)
+parser.add_argument('--mode', choices=['hold','cross'], default='hold')
+args=parser.parse_args()
+days={}
+with open(args.data,newline='') as file:
+    for row in csv.DictReader(file):
+        today=days.setdefault(row['date'],{})
+        close=float(row['close'])
+        assert row['ticker'] not in today and math.isfinite(close) and close>0
+        today[row['ticker']]=close
+names=sorted(days[min(days)])
+history={k:[] for k in names}
+previous={k:0 for k in names}
+with open(args.out,'w',newline='') as file:
+    out=csv.writer(file,lineterminator='\n')
+    out.writerow(['date','ticker','target_weight'])
+    for day in sorted(days):
+        assert sorted(days[day])==names
+        active=[]
+        for k in names:
+            x=history[k]
+            x.append(days[day][k])
+            if args.mode=='hold' or (len(x)>=3 and sum(x[-2:])/2>sum(x[-3:])/3):
+                active.append(k)
+        # One fixed slot per ticker. Inactive slots stay in cash.
+        target={k:(0.8/len(names) if k in active else 0) for k in names}
+        if target!=previous:
+            for k in names:
+                out.writerow([day,k,target[k]])
+            previous=target

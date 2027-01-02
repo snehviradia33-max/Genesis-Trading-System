@@ -40,8 +40,57 @@ See [corporate action source records](data/reference/corporate_action_sources.md
 Validator: **@SnehaChoraria** — **Signed off**
 Date: **2026-12-24**
 
+# Validation log No.2
+
+## Portfolio Backtesting Lab
+
+| | |
+|---|---|
+| **Builder / validator** | @SnehaChoraria / @snehviradia33 |
+| **Date validated** | 2026-12-30 |
+| **Component** | Multi-stock Portfolio Backtesting Lab |
+| **Location** | `backtester/portfolio_lab/` |
+| **Validation scope** | Independent functional and output validation |
+| **Validation environment** | Python 3.13.5 |
+
+### Current validation findings
+
+The newly added Portfolio Backtesting Lab was independently validated against its supplied test cases, expected outputs and manual worksheet.
+
+The portfolio engine successfully passed all 11 supplied verification scenarios and the additional look-ahead bias check. The base scenario also matched its expected output exactly.
+
+The validation covered the overall correctness of portfolio execution, allocation handling, transaction-cost accounting, cash management, deterministic behaviour and historical-data usage.
+
+No code modifications were required during this validation.
+
+The repository-wide pytest suite did not finish within the available execution time and is therefore not included as a successful validation result.
+
+**Status: Signed off by @snehviradia33 on 2026-12-30.**
+
+| Check done by validator | Result | Notes |
+|---|---|---|
+| Portfolio engine functional verification | Complete | All 11 supplied scenario checks passed. |
+| Independent output verification | Complete | Base scenario matched the supplied expected output exactly. |
+| Portfolio accounting and execution | Reviewed | Allocation, execution ordering, transaction costs and cash constraints passed the supplied checks. |
+| Historical-data correctness | Reviewed | Look-ahead bias verification passed. |
+| Deterministic behaviour | Complete | Shuffled-input verification passed. |
+| Validation documentation | Complete | Detailed findings recorded in `backtester/portfolio_lab/VALIDATION.md`. |
+| Repository-wide test suite | Not completed | Execution exceeded the available 200-second timeout. |
+
+### Sign-off
+
+Validator: **@snehviradia33** — **Signed off**
+
+Date: **2026-12-30**
+
 
 ## Component validation logs
+
+- **Data pipeline:** See the validation records and supporting reports in `data/`.
+- **Backtester:** [backtester/VALIDATION.md](backtester/VALIDATION.md) — Week 1 practice and own-data validation.
+- **Portfolio Backtesting Lab:** [backtester/portfolio_lab/VALIDATION.md](backtester/portfolio_lab/VALIDATION.md) — Detailed independent validation of the newly added multi-stock portfolio backtester, signed off by @snehviradia33 on 2026-12-30.
+- **Exchange:** [exchange/book_lab/VALIDATION.md](exchange/book_lab/VALIDATION.md) — Week 1 Guide 02 validation.
+- **Bots and research:** Add validation records when those components are validated.
 
 - **Backtester:** [backtester/VALIDATION.md](backtester/VALIDATION.md) — Week 1 practice and own-data checks signed by @SnehaChoraria on 2026-12-24.
 - **Exchange:** [exchange/book_lab/VALIDATION.md](exchange/book_lab/VALIDATION.md) — Week 1 Guide 02 checks passed in Python and C++17; signed off by @SnehaChoraria on 2026-12-24.
