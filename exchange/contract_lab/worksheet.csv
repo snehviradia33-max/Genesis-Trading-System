@@ -1,0 +1,11 @@
+step,sender,action,ack,fills,best_bid,best_ask,expired
+1,Alice,L 1 S 102 4,accepted,-,-,102 x 4,0
+2,Alice,L 2 S 101 3,accepted,-,-,101 x 3,0
+3,Alice,L 3 S 101 5,accepted,-,-,101 x 8,0
+4,Bob,L 4 B 99 6,accepted,-,99 x 6,101 x 8,0
+5,Bob,L 5 B 102 6,accepted,5 buys 3 from 2 at 101; 3 from 3 at 101,99 x 6,101 x 2,0
+6,Alice,cancel 3,cancelled,-,99 x 6,102 x 4,0
+7,Bob,M 6 B 0 6,accepted,6 buys 4 from 1 at 102,99 x 6,-,2
+8,Bob,L 7 B 99 2,accepted,-,99 x 8,-,0
+9,Alice,L 8 S 98 7,accepted,8 sells 6 to 4 at 99; 1 to 7 at 99,99 x 1,-,0
+10,Bob,cancel 4,rejected,-,99 x 1,-,0

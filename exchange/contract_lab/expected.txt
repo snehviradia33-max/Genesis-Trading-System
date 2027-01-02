@@ -1,0 +1,44 @@
+Bob {'type': 'ack', 'ok': False, 'error': 'Expecting value: line 1 column 1 (char 0)'}
+Alice {'type': 'ack', 'ok': False, 'error': 'bad quantity'}
+Alice {'type': 'ack', 'ok': True, 'order_id': 1, 'expired': 0}
+Alice {'type': 'book_update', 'bid': None, 'ask': [102, 4]}
+Bob {'type': 'book_update', 'bid': None, 'ask': [102, 4]}
+Alice {'type': 'ack', 'ok': True, 'order_id': 2, 'expired': 0}
+Alice {'type': 'book_update', 'bid': None, 'ask': [101, 3]}
+Bob {'type': 'book_update', 'bid': None, 'ask': [101, 3]}
+Alice {'type': 'ack', 'ok': True, 'order_id': 3, 'expired': 0}
+Alice {'type': 'book_update', 'bid': None, 'ask': [101, 8]}
+Bob {'type': 'book_update', 'bid': None, 'ask': [101, 8]}
+Bob {'type': 'ack', 'ok': False, 'error': 'unknown or foreign order'}
+Bob {'type': 'ack', 'ok': True, 'order_id': 4, 'expired': 0}
+Alice {'type': 'book_update', 'bid': [99, 6], 'ask': [101, 8]}
+Bob {'type': 'book_update', 'bid': [99, 6], 'ask': [101, 8]}
+Bob {'type': 'ack', 'ok': True, 'order_id': 5, 'expired': 0}
+Alice {'type': 'fill', 'incoming': 5, 'resting': 2, 'price': 101, 'quantity': 3}
+Bob {'type': 'fill', 'incoming': 5, 'resting': 2, 'price': 101, 'quantity': 3}
+Alice {'type': 'fill', 'incoming': 5, 'resting': 3, 'price': 101, 'quantity': 3}
+Bob {'type': 'fill', 'incoming': 5, 'resting': 3, 'price': 101, 'quantity': 3}
+Alice {'type': 'book_update', 'bid': [99, 6], 'ask': [101, 2]}
+Bob {'type': 'book_update', 'bid': [99, 6], 'ask': [101, 2]}
+Alice {'type': 'ack', 'ok': False, 'error': 'order no longer open'}
+Alice {'type': 'ack', 'ok': True, 'order_id': 3, 'expired': 0}
+Alice {'type': 'book_update', 'bid': [99, 6], 'ask': [102, 4]}
+Bob {'type': 'book_update', 'bid': [99, 6], 'ask': [102, 4]}
+Alice {'type': 'ack', 'ok': False, 'error': 'order no longer open'}
+Bob {'type': 'ack', 'ok': True, 'order_id': 6, 'expired': 2}
+Alice {'type': 'fill', 'incoming': 6, 'resting': 1, 'price': 102, 'quantity': 4}
+Bob {'type': 'fill', 'incoming': 6, 'resting': 1, 'price': 102, 'quantity': 4}
+Alice {'type': 'book_update', 'bid': [99, 6], 'ask': None}
+Bob {'type': 'book_update', 'bid': [99, 6], 'ask': None}
+Bob {'type': 'ack', 'ok': True, 'order_id': 7, 'expired': 0}
+Alice {'type': 'book_update', 'bid': [99, 8], 'ask': None}
+Bob {'type': 'book_update', 'bid': [99, 8], 'ask': None}
+Alice {'type': 'ack', 'ok': True, 'order_id': 8, 'expired': 0}
+Alice {'type': 'fill', 'incoming': 8, 'resting': 4, 'price': 99, 'quantity': 6}
+Bob {'type': 'fill', 'incoming': 8, 'resting': 4, 'price': 99, 'quantity': 6}
+Alice {'type': 'fill', 'incoming': 8, 'resting': 7, 'price': 99, 'quantity': 1}
+Bob {'type': 'fill', 'incoming': 8, 'resting': 7, 'price': 99, 'quantity': 1}
+Alice {'type': 'book_update', 'bid': [99, 1], 'ask': None}
+Bob {'type': 'book_update', 'bid': [99, 1], 'ask': None}
+Bob {'type': 'ack', 'ok': False, 'error': 'order no longer open'}
+PASS | 9 accepted requests, 6 rejected, 5 trades, final bid 99 x 1
