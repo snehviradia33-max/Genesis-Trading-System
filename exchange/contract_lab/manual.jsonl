@@ -1,0 +1,10 @@
+{"type":"new_order","side":"sell","price":102,"quantity":4}
+{"type":"new_order","side":"sell","price":101,"quantity":3}
+{"type":"new_order","side":"sell","price":101,"quantity":5}
+{"type":"new_order","side":"buy","price":99,"quantity":6}
+{"type":"new_order","side":"buy","price":102,"quantity":6}
+{"type":"cancel","order_id":3}
+{"type":"new_order","side":"buy","price":0,"quantity":6,"kind":"market"}
+{"type":"new_order","side":"buy","price":99,"quantity":2}
+{"type":"new_order","side":"sell","price":98,"quantity":7}
+{"type":"cancel","order_id":4}
